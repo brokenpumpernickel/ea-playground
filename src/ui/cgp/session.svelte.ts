@@ -6,6 +6,7 @@ import { createSessionCore, extend, type CoreOptions, type ResetRequest } from '
 import type { CgpSessionConfig } from '../session-start';
 import type { Brand } from '../shell';
 import { cgpConfigOf, type CgpRunConfig } from './link';
+import type { CgpPreset } from './presets';
 import { cgpBrand, cgpStageName, cgpStages } from './words';
 
 export type CgpRun = Run<CgpSetup, CgpParams, CgpState, CgpEvent>;
@@ -45,7 +46,7 @@ export function createCgpSession(options: CgpSessionOptions) {
   return extend(core.session, {
     get brand(): Brand {
       void core.session.version;
-      return cgpBrand(cgpTask(run.setup.task, { xor: run.setup.xor }));
+      return cgpBrand(cgpTask(run.setup.task, { xor: run.setup.xor }), core.session.presetName !== undefined);
     },
     stages: cgpStages,
     startName: 'initial program',
@@ -71,6 +72,11 @@ export function createCgpSession(options: CgpSessionOptions) {
         ...(waiting.acceptEqual !== running.acceptEqual ? ['accept equal'] : []),
         ...(waiting.stop.generationLimit !== running.stop.generationLimit ? ['generation limit'] : []),
       ];
+    },
+
+    /** Asks to restart with a preset's whole configuration and seed; held until confirmed. */
+    requestPreset(preset: CgpPreset) {
+      core.session.requestReset({ setup: preset.setup, seed: preset.seed, params: preset.params, changed: [], preset: preset.name });
     },
 
     /** Asks to leave for a GA problem, opened with that problem's own defaults; held until confirmed. */

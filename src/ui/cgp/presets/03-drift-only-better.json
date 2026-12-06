@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "problem": "cgp",
+  "name": "Drift off: only better",
+  "lesson": "With equally good children refused, the parent stays frozen until a child is strictly better, unused genes and all.",
+  "lookFor": "The same full adder and seed. It is down to 1 wrong bit at generation 300 and still there at the limit of 2000: the parent was replaced only six times, so every child since was one mutation away from the same genotype. This is not a law: 14 of seeds 1 to 100 are solved this way (86 with equals accepted), and for 8 seeds refusing equals is the faster of the two.",
+  "seed": 23,
+  "setup": {
+    "task": "full-adder",
+    "rows": 3,
+    "cols": 6,
+    "xor": true
+  },
+  "params": {
+    "children": 4,
+    "mutation": {
+      "enabled": true,
+      "probability": 0.05
+    },
+    "acceptEqual": false,
+    "stop": {
+      "generationLimit": 2000
+    }
+  }
+}

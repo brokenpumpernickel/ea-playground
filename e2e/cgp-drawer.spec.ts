@@ -91,3 +91,18 @@ test('a bad CGP link is said in words and the usual start opens', async ({ page 
   await expect(page.getByText('Rows must be a whole number from 1 to 5.')).toBeVisible();
   await expect(page.getByTestId('cgp-graph')).toHaveCount(0);
 });
+
+test('a preset says what it shows, and loading it gives the run its text describes', async ({ page }) => {
+  await openCgp(page);
+  await openDrawer(page);
+  await page.getByLabel('Preset').selectOption({ label: 'Drift off: only better' });
+  await expect(page.getByTestId('preset-lookfor')).toContainText('1 wrong bit at generation 300');
+  await page.getByTestId('load-preset').click();
+  await expect(page.getByTestId('reset-notice')).toContainText('Loading the preset “Drift off: only better”');
+  await page.getByRole('button', { name: 'Restart and apply' }).click();
+  await expect(page.getByTestId('seed')).toHaveText('23');
+  await page.getByRole('button', { name: 'Run until stop' }).click();
+  await expect(page.getByTestId('cgp-who')).toBeVisible();
+  await expect(page.getByText('Generation 2000').first()).toBeVisible();
+  await expect(page.getByText('1 wrong bit').first()).toBeVisible();
+});

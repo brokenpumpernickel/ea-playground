@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "problem": "cgp",
+  "name": "Building a formula",
+  "lesson": "A program is built out of nodes that were there all along: one that is not in use can change unseen and then be picked up.",
+  "lookFor": "x⁴ + x³ + x² + x: the error starts at 33.8 and falls in seven steps (generations 1, 2, 131, 133, 166, 173 and 229, where it is solved), with nothing better from generation 2 to 131. 397 of the 916 children are the same program as their parent. The solution uses 8 of the 18 nodes; n9, which is x × (x + 1), is used twice. Other seeds vary a lot: 78 of seeds 1 to 100 are solved within 2000 generations.",
+  "seed": 42,
+  "setup": {
+    "task": "quartic",
+    "rows": 3,
+    "cols": 6,
+    "xor": true
+  },
+  "params": {
+    "children": 4,
+    "mutation": {
+      "enabled": true,
+      "probability": 0.05
+    },
+    "acceptEqual": true,
+    "stop": {
+      "generationLimit": 2000
+    }
+  }
+}

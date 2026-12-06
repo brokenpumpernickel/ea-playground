@@ -4,6 +4,7 @@
   import DrawerRow from '../DrawerRow.svelte';
   import ShareLink from '../ShareLink.svelte';
   import { cgpDraftOf, expectedChanges, resetChanges, toCgpParams, toCgpSetup, validateCgpDraft, type CgpDraft } from './drawer-model';
+  import { presets } from './presets';
   import type { CgpSession } from './session.svelte';
 
   let { session, onclose }: { session: CgpSession; onclose: () => void } = $props();
@@ -59,6 +60,9 @@
   const warnings = $derived(anyError ? [] : cgpAlgorithm.warnings(toCgpSetup(draft), toCgpParams(draft)));
   const selectTask = (id: string) => (draft.task = id as CgpTaskId);
 
+  let chosenPreset = $state(presets.find((p) => p.name === session.presetName)?.id ?? presets[0]?.id ?? '');
+  const preset = $derived(presets.find((p) => p.id === chosenPreset));
+
   const keydown = (event: KeyboardEvent) => {
     if (event.key === 'Escape') {
       event.stopPropagation();
@@ -79,6 +83,23 @@
       {#each warnings as warning (warning)}<p>{warning}</p>{/each}
     </div>
   {/if}
+
+  <div class="sec" data-section="presets">
+    <h3>Presets</h3>
+    <DrawerRow label="Preset" id="preset">
+      <select id="preset" value={chosenPreset} onchange={(e) => (chosenPreset = e.currentTarget.value)}>
+        {#each presets as p (p.id)}<option value={p.id}>{p.name}</option>{/each}
+      </select>
+    </DrawerRow>
+    {#if preset}
+      <p class="lesson" data-testid="preset-lesson">{preset.lesson}</p>
+      <p class="help" data-testid="preset-lookfor"><b>Look for:</b> {preset.lookFor}</p>
+      <div class="applyreset">
+        <button class="btn primary" onclick={() => preset && session.requestPreset(preset)} data-testid="load-preset">Load preset</button>
+        <span class="help">Restarts the run with this configuration and seed {preset.seed}.</span>
+      </div>
+    {/if}
+  </div>
 
   <div class="sec" data-section="share">
     <h3>Share</h3>

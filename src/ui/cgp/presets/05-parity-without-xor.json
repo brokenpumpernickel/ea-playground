@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "problem": "cgp",
+  "name": "Parity without XOR",
+  "lesson": "Take XOR away and the same target needs more nodes, each XOR built out of several gates.",
+  "lookFor": "The same seed. XOR now has to be built from at least three of the other gates. The run is at 2 wrong bits at generation 229 and gets no further before the limit of 2000. Only 24 of seeds 1 to 100 are solved on this 3 × 6 grid, and all 100 with it; try more columns or children.",
+  "seed": 7,
+  "setup": {
+    "task": "parity",
+    "rows": 3,
+    "cols": 6,
+    "xor": false
+  },
+  "params": {
+    "children": 4,
+    "mutation": {
+      "enabled": true,
+      "probability": 0.05
+    },
+    "acceptEqual": true,
+    "stop": {
+      "generationLimit": 2000
+    }
+  }
+}

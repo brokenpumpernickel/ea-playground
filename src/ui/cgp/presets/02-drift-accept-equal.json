@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "problem": "cgp",
+  "name": "Drift on: accept equals",
+  "lesson": "A child that is only as good as its parent may still replace it, so the genotype keeps moving where it does not show.",
+  "lookFor": "Full adder: solved at generation 71, and in 54 of those 71 generations the parent was replaced by an equally good child. Watch the unused nodes change in “The program over time”. Then load “Drift off: only better”, which differs in this one switch. Not every seed is this quick: 86 of seeds 1 to 100 are solved within 2000 generations, against 14 with equals refused.",
+  "seed": 23,
+  "setup": {
+    "task": "full-adder",
+    "rows": 3,
+    "cols": 6,
+    "xor": true
+  },
+  "params": {
+    "children": 4,
+    "mutation": {
+      "enabled": true,
+      "probability": 0.05
+    },
+    "acceptEqual": true,
+    "stop": {
+      "generationLimit": 2000
+    }
+  }
+}

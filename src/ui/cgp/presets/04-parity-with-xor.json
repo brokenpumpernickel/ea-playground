@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "problem": "cgp",
+  "name": "Parity with XOR",
+  "lesson": "The gates on offer decide how hard the search is: parity is two XORs and a NOT.",
+  "lookFor": "3-bit even parity is solved at generation 95 by a program of 7 nodes, not the shortest one: n17 is always 0, and evolution has no reason to tidy it away. All of seeds 1 to 100 are solved within 2000 generations, against 24 without XOR.",
+  "seed": 7,
+  "setup": {
+    "task": "parity",
+    "rows": 3,
+    "cols": 6,
+    "xor": true
+  },
+  "params": {
+    "children": 4,
+    "mutation": {
+      "enabled": true,
+      "probability": 0.05
+    },
+    "acceptEqual": true,
+    "stop": {
+      "generationLimit": 2000
+    }
+  }
+}

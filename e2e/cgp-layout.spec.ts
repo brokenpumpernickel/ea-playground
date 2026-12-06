@@ -1,7 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { cgpDefaultParams } from '../src/engine';
+import { readdirSync, readFileSync } from 'node:fs';
+import { cgpDefaultParams, cgpTask, type CgpTaskId } from '../src/engine';
 import { encodeConfig } from '../src/ui/run-config';
-import { url } from './cgp-support';
+import { openCgp, url } from './cgp-support';
+
+const folder = 'src/ui/cgp/presets';
+const presets = readdirSync(folder).map((file) => JSON.parse(readFileSync(`${folder}/${file}`, 'utf-8')) as { name: string; setup: { task: CgpTaskId } });
 
 // one genotype row or two, at every width of group
 for (const [rows, cols, task] of [[3, 6, 'quartic'], [4, 5, 'half-adder'], [3, 7, 'full-adder'], [5, 10, 'full-adder'], [1, 10, 'parity']] as const) {
@@ -24,4 +28,25 @@ for (const [rows, cols, task] of [[3, 6, 'quartic'], [4, 5, 'half-adder'], [3, 7
       expect(outside).toEqual([]);
     });
   }
+}
+
+for (const preset of presets) {
+  test(`the top bar shows the whole name of the preset “${preset.name}” and its task`, async ({ page }) => {
+    await openCgp(page);
+    await page.getByRole('button', { name: /Parameters/ }).click();
+    await page.getByLabel('Preset').selectOption({ label: preset.name });
+    await page.getByTestId('load-preset').click();
+    await page.getByRole('button', { name: 'Restart and apply' }).click();
+    for (const projector of [false, true]) {
+      if (projector) await page.getByRole('button', { name: 'Projector mode' }).click();
+      const chip = page.locator('#brand .presetchip');
+      await expect(chip).toHaveCount(1);
+      await expect(chip).toHaveText(`preset: ${preset.name}`);
+      expect(await chip.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+      const subtitle = page.locator('#brand .s');
+      await expect(subtitle).toContainText(cgpTask(preset.setup.task).name);
+      // a hidden line would be some 20 px; a single line's glyphs can reach a pixel or two past its line box
+      expect(await subtitle.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(4);
+    }
+  });
 }
