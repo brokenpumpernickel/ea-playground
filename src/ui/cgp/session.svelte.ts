@@ -5,6 +5,7 @@ import { defaultsOf, entryOf } from '../problems';
 import { createSessionCore, extend, type CoreOptions, type ResetRequest } from '../session-core.svelte';
 import type { CgpSessionConfig } from '../session-start';
 import type { Brand } from '../shell';
+import { cgpConfigOf, type CgpRunConfig } from './link';
 import { cgpBrand, cgpStageName, cgpStages } from './words';
 
 export type CgpRun = Run<CgpSetup, CgpParams, CgpState, CgpEvent>;
@@ -22,7 +23,8 @@ export interface CgpPendingReset extends ResetRequest<CgpSetup, CgpParams> {
   readonly switchTo?: string;
 }
 
-const settingPhrase = (label: string) => `the ${label.charAt(0).toLowerCase()}${label.slice(1)}`;
+/** "Rows" → "the rows", but "XOR gate" keeps its capitals. */
+const settingPhrase = (label: string) => `the ${/^[A-Z]{2}/.test(label) ? label : label.charAt(0).toLowerCase() + label.slice(1)}`;
 const joinWords = (words: readonly string[]) => (words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`);
 
 export function createCgpSession(options: CgpSessionOptions) {
@@ -49,6 +51,12 @@ export function createCgpSession(options: CgpSessionOptions) {
     startName: 'initial program',
     stageName: cgpStageName,
     resetReason: 'These settings fix the starting program, so they cannot change a run that is already going.',
+
+    /** What a share link carries: the run's setup, the parameters as the drawer shows them (waiting ones too) and the seed. */
+    get shareConfig(): CgpRunConfig {
+      void core.session.version;
+      return cgpConfigOf(run.setup, run.parameters, run.seed);
+    },
 
     /** Names of the settings that have been changed and wait for the next generation. */
     get pending(): string[] {

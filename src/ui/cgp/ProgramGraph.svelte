@@ -2,8 +2,6 @@
   import type { GraphModel } from './graph-model';
 
   let { model, label, highlight, onhighlight }: { model: GraphModel; label: string; highlight: number | null; onhighlight: (node: number | null) => void } = $props();
-
-  const fontOf = (symbol: string, w: number, h: number) => (symbol.length > 1 ? Math.min(22, w / 3.2) : Math.min(34, h * 0.6));
 </script>
 
 <svg class="cgp-graph" viewBox="0 0 {model.width} {model.height}" width={model.width} height={model.height} role="img" aria-label={label} data-testid="cgp-graph">
@@ -24,7 +22,7 @@
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <g class="node" class:idle={!n.used} class:changed={n.changed} class:hi={highlight === n.node} data-node={n.node} data-used={n.used} data-changed={n.changed} onpointerenter={() => onhighlight(n.node)} onpointerleave={() => onhighlight(null)}>
       <rect x={n.x - n.w / 2} y={n.y - n.h / 2} width={n.w} height={n.h} rx="10" />
-      <text class="fn" x={n.x} y={n.y + 2} style="font-size:{fontOf(n.symbol, n.w, n.h)}px">{n.symbol}</text>
+      <text class="fn" x={n.x} y={n.y + n.labelDy} style="font-size:{n.labelSize}px">{n.symbol}</text>
       <text class="addr" x={n.x - n.w / 2 + 5} y={n.y - n.h / 2 + 13}>{n.address}</text>
       {#if n.changed}<text class="star" x={n.x + n.w / 2 - 3} y={n.y - n.h / 2 + 5}>✱</text>{/if}
       {#if n.joined}<text class="mark plus" data-testid="joined" x={n.x + n.w / 2} y={n.y + n.h / 2 + 6}>＋</text>{/if}

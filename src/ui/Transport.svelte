@@ -8,10 +8,9 @@
     toggleTheme,
     drawerOpen,
     toggleDrawer,
-    parameters = true,
     projector,
     toggleProjector,
-  }: { session: ShellSession; theme: 'light' | 'dark'; toggleTheme: () => void; drawerOpen: boolean; toggleDrawer: () => void; parameters?: boolean; projector: boolean; toggleProjector: () => void } = $props();
+  }: { session: ShellSession; theme: 'light' | 'dark'; toggleTheme: () => void; drawerOpen: boolean; toggleDrawer: () => void; projector: boolean; toggleProjector: () => void } = $props();
 
   const stopNames: Record<string, string> = {
     'generation-limit': 'generation limit',
@@ -68,6 +67,6 @@
 
   <span style="flex:1"></span>
   <button class="btn quiet" onclick={toggleTheme} aria-label={theme === 'light' ? 'Dark theme' : 'Light theme'} title={theme === 'light' ? 'Switch to the dark theme' : 'Switch to the light theme'}><span aria-hidden="true">{theme === 'light' ? '◐' : '◑'}</span></button>
-  {#if parameters}<button id="open-params" class="btn quiet" aria-expanded={drawerOpen} aria-controls="drawer" onclick={toggleDrawer}><span aria-hidden="true">⚙</span> Parameters</button>{/if}
+  <button id="open-params" class="btn quiet" aria-expanded={drawerOpen} aria-controls="drawer" onclick={toggleDrawer}><span aria-hidden="true">⚙</span> Parameters</button>
   <button class="btn quiet" aria-pressed={projector} aria-label="Projector mode" title="Projector mode: larger text and heavier lines" onclick={toggleProjector}><span aria-hidden="true">A⁺</span></button>
 </div>

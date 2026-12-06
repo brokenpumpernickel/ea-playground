@@ -1,6 +1,8 @@
 import { createRun } from '../run';
 import { gaAlgorithm, weightSteps, type GaParams, type GaSetup, type Initialization, type StepName } from '../engine';
 import { draftOf, validate } from './drawer-model';
+import { exactKeys, isNumber, isObject, seedProblem, versionProblem, type Json } from './link-checks';
+import { cgpMenuEntry } from './menu';
 import { entryOf, problemIds, type ProblemOptions } from './problems';
 
 /**
@@ -48,7 +50,8 @@ const fromBase64Url = (payload: string): string => {
   return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
 };
 
-export function encodeConfig(config: RunConfig): string {
+/** Any configuration a link can carry: a GA's or another algorithm's, told apart by `problem`. */
+export function encodeConfig(config: { readonly v: 1; readonly problem: string }): string {
   return `#v1.${toBase64Url(JSON.stringify(config))}`;
 }
 
@@ -56,21 +59,7 @@ export function encodeConfig(config: RunConfig): string {
 
 export type Decoded = { readonly ok: true; readonly config: RunConfig } | { readonly ok: false; readonly problems: readonly string[] };
 
-type Json = Record<string, unknown>;
-const isObject = (v: unknown): v is Json => typeof v === 'object' && v !== null && !Array.isArray(v);
-const isNumber = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const list = (words: readonly string[]) => words.map((w) => `"${w}"`).join(', ');
-
-/** Checks that `value` is an object with exactly these keys (the optional ones may be absent), reporting any other. */
-function exactKeys(value: unknown, path: string, required: readonly string[], optional: readonly string[], problems: string[]): value is Json {
-  if (!isObject(value)) {
-    problems.push(`"${path}" must be an object.`);
-    return false;
-  }
-  for (const key of required) if (!(key in value)) problems.push(`"${path}" is missing "${key}".`);
-  for (const key of Object.keys(value)) if (!required.includes(key) && !optional.includes(key)) problems.push(`"${path}" has an unknown key "${key}".`);
-  return true;
-}
 
 function checkInit(value: unknown, problems: string[]): void {
   if (!exactKeys(value, 'setup', ['init'], [], problems)) return;
@@ -149,8 +138,10 @@ function checkParams(params: unknown, problems: string[]): void {
   }
 }
 
-/** Reads a share link (or just its payload), or says everything that is wrong with it. */
-export function decodeConfig(hash: string): Decoded {
+export type Read = { readonly ok: true; readonly json: unknown } | { readonly ok: false; readonly problems: readonly string[] };
+
+/** Unpacks a share link (or just its payload) as far as the value it carries. */
+export function readLink(hash: string): Read {
   const text = hash.startsWith('#') ? hash.slice(1) : hash;
   const match = /^v(\d+)\.(.*)$/s.exec(text);
   if (!match) return { ok: false, problems: ['This is not a share link: it should look like "#v1." followed by the encoded configuration.'] };
@@ -159,28 +150,32 @@ export function decodeConfig(hash: string): Decoded {
   if (payload === '') return { ok: false, problems: ['The link has no configuration in it (it is empty after "#v1.").'] };
   if (!/^[A-Za-z0-9_-]+$/.test(payload)) return { ok: false, problems: ['The link contains characters that cannot be part of a share link, so it was probably copied incorrectly.'] };
 
-  let json: unknown;
   try {
-    json = JSON.parse(fromBase64Url(payload));
+    return { ok: true, json: JSON.parse(fromBase64Url(payload)) };
   } catch {
     return { ok: false, problems: ['The link could not be read: it is cut short or damaged. Copy it again from the original.'] };
   }
+}
+
+/** Reads a GA share link, or says everything that is wrong with it. */
+export function decodeConfig(hash: string): Decoded {
+  const read = readLink(hash);
+  if (!read.ok) return read;
+  const json = read.json;
 
   // structure first, with every problem collected; meaning second, through the same checks as the parameter drawer
   const problemsFound: string[] = [];
   if (!exactKeys(json, 'configuration', ['v', 'problem', 'setup', 'params', 'seed'], ['options'], problemsFound)) return { ok: false, problems: problemsFound };
-  if ('v' in json && json.v !== 1) problemsFound.push('The configuration says it is version ' + String(json.v) + ', but the link says v1.');
+  versionProblem(json, problemsFound);
   const entry = typeof json.problem === 'string' ? entryOf(json.problem) : undefined;
   if ('problem' in json && !entry) {
-    problemsFound.push(`Unknown problem ${typeof json.problem === 'string' ? `"${json.problem}"` : String(json.problem)}; this app knows ${list(problemIds())}.`);
+    problemsFound.push(`Unknown problem ${typeof json.problem === 'string' ? `"${json.problem}"` : String(json.problem)}; this app knows ${list([...problemIds(), cgpMenuEntry.id])}.`);
   }
   if (entry) {
     if (entry.hasOptions && !('options' in json)) problemsFound.push(`"configuration" is missing "options", which ${entry.name} needs.`);
     else if ('options' in json) problemsFound.push(...entry.validateOptions(json.options).map((m) => (entry.hasOptions ? m : '"configuration" has an unknown key "options".')));
   }
-  if ('seed' in json && (!isNumber(json.seed) || !Number.isInteger(json.seed) || json.seed < 0 || json.seed > 4294967295)) {
-    problemsFound.push('The seed must be a whole number from 0 to 4294967295.');
-  }
+  seedProblem(json, problemsFound);
   if ('setup' in json) checkInit(json.setup, problemsFound);
   if ('params' in json) checkParams(json.params, problemsFound);
   if (problemsFound.length > 0) return { ok: false, problems: problemsFound };

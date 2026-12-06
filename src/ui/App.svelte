@@ -10,6 +10,7 @@
   import ResetNotice from './ResetNotice.svelte';
   import { targetOf } from './problems';
   import { setupOf } from './run-config';
+  import CgpDrawer from './cgp/CgpDrawer.svelte';
   import CgpScreen from './cgp/CgpScreen.svelte';
   import { createCgpSession, type CgpSession } from './cgp/session.svelte';
   import { createSession, type Session } from './session.svelte';
@@ -48,9 +49,11 @@
     };
     return start.algorithm === 'ga' ? { kind: 'ga', session: createSession({ ...options, config: start.config }) } : { kind: 'cgp', session: createCgpSession({ ...options, config: start.config }) };
   };
-  let active = $state.raw<Active>(
-    build({ algorithm: 'ga', config: startConfig && { setup: setupOf(startConfig), params: startConfig.params, seed: startConfig.seed, problem: startConfig.problem, options: startConfig.options } }, reducedMotion),
-  );
+  const first: SessionStart =
+    startup.kind === 'cgp'
+      ? { algorithm: 'cgp', config: startup.config }
+      : { algorithm: 'ga', config: startConfig && { setup: setupOf(startConfig), params: startConfig.params, seed: startConfig.seed, problem: startConfig.problem, options: startConfig.options } };
+  let active = $state.raw<Active>(build(first, reducedMotion));
   const ga = () => (active.kind === 'ga' ? active.session : undefined);
 
   // views that draw chromosomes compare them with the running problem's target, when it has one
@@ -172,7 +175,7 @@
     {#key active}
       {@const session = active.session}
       <TopBar {session} />
-      <Transport {session} {theme} toggleTheme={() => applyTheme(theme === 'light' ? 'dark' : 'light')} {drawerOpen} toggleDrawer={() => (drawerOpen ? closeDrawer() : (drawerOpen = true))} parameters={active.kind === 'ga'} {projector} toggleProjector={() => setProjector(!projector)} />
+      <Transport {session} {theme} toggleTheme={() => applyTheme(theme === 'light' ? 'dark' : 'light')} {drawerOpen} toggleDrawer={() => (drawerOpen ? closeDrawer() : (drawerOpen = true))} {projector} toggleProjector={() => setProjector(!projector)} />
       {#if active.kind === 'ga'}
         <StagePanel session={active.session} />
         <PopulationPanel session={active.session} />
@@ -182,7 +185,9 @@
       {/if}
       <HistoryStrip {session} />
       {#if linkProblems}<LinkNotice problems={linkProblems} ondismiss={() => (linkProblems = undefined)} />{/if}
-      {#if drawerOpen && active.kind === 'ga'}<Drawer session={active.session} onclose={closeDrawer} />{/if}
+      {#if drawerOpen}
+        {#if active.kind === 'ga'}<Drawer session={active.session} onclose={closeDrawer} />{:else}<CgpDrawer session={active.session} onclose={closeDrawer} />{/if}
+      {/if}
       {#if session.pendingChange}<DiscardNotice {session} />{/if}
       {#if session.pendingReset}<ResetNotice {session} />{/if}
     {/key}

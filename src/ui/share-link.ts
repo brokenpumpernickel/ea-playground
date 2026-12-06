@@ -1,4 +1,7 @@
-import { decodeConfig, encodeConfig, type RunConfig } from './run-config';
+import { decodeCgp, type CgpRunConfig } from './cgp/link';
+import { isObject } from './link-checks';
+import { cgpMenuEntry } from './menu';
+import { decodeConfig, encodeConfig, readLink, type RunConfig } from './run-config';
 
 /** Links longer than this are warned about: some chat and mail tools cut or break long URLs. */
 export const longLinkLimit = 2000;
@@ -6,12 +9,13 @@ export const longLinkLimit = 2000;
 /** The page's own address without any hash, which is where a link's `#v1.…` goes. */
 export const addressWithoutHash = (href: string): string => href.split('#')[0]!;
 
-export const linkFor = (href: string, config: RunConfig): string => addressWithoutHash(href) + encodeConfig(config);
+export const linkFor = (href: string, config: RunConfig | CgpRunConfig): string => addressWithoutHash(href) + encodeConfig(config);
 
 /** What the address the app was opened with asks for. */
 export type Startup =
   | { readonly kind: 'none' }
   | { readonly kind: 'config'; readonly config: RunConfig }
+  | { readonly kind: 'cgp'; readonly config: CgpRunConfig }
   | { readonly kind: 'invalid'; readonly problems: readonly string[] };
 
 /**
@@ -20,6 +24,12 @@ export type Startup =
  */
 export function startupOf(hash: string): Startup {
   if (!/^#v\d/.test(hash)) return { kind: 'none' };
+  const read = readLink(hash);
+  if (!read.ok) return { kind: 'invalid', problems: read.problems };
+  if (isObject(read.json) && read.json.problem === cgpMenuEntry.id) {
+    const result = decodeCgp(read.json);
+    return result.ok ? { kind: 'cgp', config: result.config } : { kind: 'invalid', problems: result.problems };
+  }
   const result = decodeConfig(hash);
   return result.ok ? { kind: 'config', config: result.config } : { kind: 'invalid', problems: result.problems };
 }

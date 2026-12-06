@@ -3,8 +3,8 @@
 
   let { groups, highlight, onhighlight }: { groups: readonly GeneGroup[]; highlight: number | null; onhighlight: (node: number | null) => void } = $props();
 
-  /** Many nodes: narrower groups, so that the longest genotype still takes two rows. */
-  const dense = $derived(groups.length > 22);
+  /** More groups than one row of full-size ones holds (21): narrower and shorter ones, so that two rows still fit. */
+  const dense = $derived(groups.length > 21);
 
   // one tab stop for the whole strip; the arrows move along it
   let at = $state(0);

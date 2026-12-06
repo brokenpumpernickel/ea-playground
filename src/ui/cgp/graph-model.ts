@@ -17,6 +17,9 @@ export interface GraphNode extends Box {
   readonly node: number;
   readonly address: number;
   readonly symbol: string;
+  /** The size of the function's name, and how far below the middle it sits, clear of the address in the corner. */
+  readonly labelSize: number;
+  readonly labelDy: number;
   readonly line: string;
   readonly used: boolean;
   /** One of its three genes differs from the parent's. */
@@ -53,6 +56,12 @@ export interface GraphModel {
 
 const order: Record<WireKind, number> = { idle: 0, removed: 1, used: 2, new: 3 };
 
+/** A low box (five rows) has no room for a large name under its address, so the name is smaller and lower. */
+function label(symbol: string, w: number, h: number) {
+  const size = symbol.length > 1 ? Math.min(22, w / 3.2) : Math.min(34, h * 0.6);
+  return h < 52 ? { labelSize: Math.min(size, h * 0.44), labelDy: 6 } : { labelSize: size, labelDy: 2 };
+}
+
 export function graphModel(shape: CgpShape, genes: Chromosome, base: Chromosome | null, options: { readonly unused?: boolean } = {}): GraphModel {
   const inputCount = shape.task.inputs.length;
   const used = nodesInUse(shape, genes);
@@ -73,6 +82,7 @@ export function graphModel(shape: CgpShape, genes: Chromosome, base: Chromosome 
       node,
       address: inputCount + node,
       symbol: symbolOf(shape, genes, node),
+      ...label(symbolOf(shape, genes, node), w, h),
       line: lineOf(shape, genes, node),
       used: used[node]!,
       changed: gene.fn !== old.fn || gene.a !== old.a || gene.b !== old.b,

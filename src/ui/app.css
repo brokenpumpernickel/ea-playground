@@ -1221,13 +1221,13 @@ svg.ringlayer .nicheLabel { font-size:13px; font-weight:700; fill:#fff; stroke:r
 .cgp-genotype .gg.output .cells { min-height:37px; align-items:center; }
 .cgp-genotype .c.mut { background:var(--flip-bg); color:var(--flip-ink); outline:2px solid var(--flip); }
 .cgp-genotype .was { font-size:11px; color:var(--flip-ink); height:13px; white-space:nowrap; overflow:hidden; max-width:100%; }
-.cgp-genotype.dense { gap:2px; }
-.cgp-genotype.dense .gg { width:43px; }
+.cgp-genotype.dense { gap:2px; height:104px; }
+.cgp-genotype.dense .gg { width:43px; border-width:1.5px; line-height:1; }
 .cgp-genotype.dense .h { font-size:10px; }
-.cgp-genotype.dense .cells { font-size:13px; column-gap:3px; }
+.cgp-genotype.dense .cells { font-size:13px; line-height:1; column-gap:3px; }
 .cgp-genotype.dense .c { min-width:10px; }
 .cgp-genotype.dense .gg.output .cells { min-height:30px; }
-.cgp-genotype.dense .was { font-size:9px; }
+.cgp-genotype.dense .was { font-size:9px; height:10px; }
 
 .projector .cgp-program h2 { font-size:25px; }
 .projector .cgp-graph .wire { stroke-width:3.5; }

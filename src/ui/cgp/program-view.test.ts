@@ -182,3 +182,19 @@ describe('the program on show', () => {
     }
   });
 });
+
+describe('room for the labels in a node', () => {
+  const grids: CgpSetup[] = [];
+  for (let rows = 1; rows <= 5; rows++) for (let cols = 1; cols <= 10; cols++) grids.push({ task: 'full-adder', rows, cols, xor: true });
+
+  test('the function’s name stays clear of the address above it and inside the box, on every grid', () => {
+    for (const setup of grids) {
+      const shape = cgpShape(setup);
+      const [node] = graphModel(shape, Array(shape.length).fill(0), null).nodes;
+      const middle = node!.h / 2 + node!.labelDy;
+      // capitals reach about 0.36 of the size above and below the middle; the address's baseline is 13 below the top
+      expect(middle - 0.36 * node!.labelSize, `${setup.rows}×${setup.cols} top`).toBeGreaterThanOrEqual(17);
+      expect(middle + 0.36 * node!.labelSize, `${setup.rows}×${setup.cols} bottom`).toBeLessThanOrEqual(node!.h - 3);
+    }
+  });
+});

@@ -1,8 +1,9 @@
 <script lang="ts">
   import { linkFor, longLinkLimit } from './share-link';
-  import type { Session } from './session.svelte';
+  import type { CgpRunConfig } from './cgp/link';
+  import type { RunConfig } from './run-config';
 
-  let { session }: { session: Session } = $props();
+  let { session }: { session: { readonly shareConfig: RunConfig | CgpRunConfig } } = $props();
 
   let link = $state<string | undefined>(undefined);
   let copied = $state<boolean | undefined>(undefined);
