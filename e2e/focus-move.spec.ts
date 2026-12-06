@@ -214,7 +214,8 @@ test('the route map: a card that grows while it lies at the bottom is pulled bac
   for (let k = 0; k < 120; k++) {
     await page.keyboard.press('ArrowRight');
     if ((await page.getByTestId('route-mark').count()) > 0) grew = true;
-    expect(within(await box(page, mapBoxes.card), m), `micro-step ${k}`).toBe(true);
+    // the card is pulled back by a resize observer, which runs in the frame after the step
+    await expect.poll(async () => within(await box(page, mapBoxes.card), m), { message: `micro-step ${k}` }).toBe(true);
     if (grew && k > 40) break;
   }
   expect(grew).toBe(true);
