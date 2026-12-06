@@ -1161,3 +1161,79 @@ svg.ringlayer .nicheLabel { font-size:13px; font-weight:700; fill:#fff; stroke:r
 .roulette.many .poolstrip li { min-width:46px; padding:0 6px; font-size:16px; line-height:1.2; border-radius:8px; }
 .roulette.many .poolstrip .slotno { font-size:11px; }
 .roulette.many .poollabel { font-size:16px; }
+
+/* ---------------------------------------------------------------- Cartesian GP */
+:root { --cgp-used:#dcebfb; }
+:root[data-theme="dark"] { --cgp-used:#1f3a63; }
+.cgp-program { left:24px; top:172px; width:1208px; height:486px; }
+.cgp-program .ph { height:44px; padding:0 16px; align-items:center; }
+.cgp-program h2 { margin:0; font-size:22px; white-space:nowrap; }
+.cgp-check { font-size:18px; color:var(--ink2); display:flex; align-items:center; gap:8px; }
+.cgp-check input { width:20px; height:20px; margin:0; }
+
+.cgp-graph { display:block; margin:0 auto; }
+.cgp-graph .wire { fill:none; stroke:var(--ink2); stroke-width:2.5; }
+.cgp-graph .wire.idle { stroke:var(--axis); stroke-width:1.5; }
+.cgp-graph .wire.new { stroke:var(--flip); stroke-width:4.5; }
+.cgp-graph .wire.removed { stroke:var(--flip); stroke-width:2.5; stroke-dasharray:7 6; }
+.cgp-graph .wire.hi { stroke:var(--s1); stroke-width:5.5; }
+.cgp-anim.on .wire.new, .cgp-anim.on .wire.used { animation:cgp-appear .45s ease-out; }
+@keyframes cgp-appear { from { opacity:0; stroke-width:10; } to { opacity:1; } }
+.cgp-graph .xmark { fill:var(--flip-ink); font-size:20px; font-weight:800; text-anchor:middle; }
+.cgp-graph .node rect { fill:var(--cgp-used); stroke:var(--ink); stroke-width:2.5; }
+.cgp-graph .node .fn { font-weight:800; text-anchor:middle; dominant-baseline:central; fill:var(--ink); }
+.cgp-graph .node .addr { font-size:13px; fill:var(--ink2); font-weight:700; }
+.cgp-graph .node.idle rect { fill:var(--surface); stroke:var(--axis); stroke-dasharray:6 5; stroke-width:2; }
+.cgp-graph .node.idle .fn, .cgp-graph .node.idle .addr { fill:var(--ink2); opacity:.6; }
+.cgp-graph .node.changed rect { fill:var(--flip-bg); stroke:var(--flip); stroke-width:4; }
+.cgp-graph .node.changed.idle rect { fill:var(--surface); stroke-width:2.5; stroke-dasharray:6 5; }
+.cgp-graph .node.hi rect { stroke:var(--s1); stroke-width:5; }
+.cgp-graph .star { fill:var(--flip-ink); font-size:20px; font-weight:800; text-anchor:middle; }
+.cgp-graph .mark { font-size:19px; font-weight:800; text-anchor:middle; }
+.cgp-graph .mark.plus { fill:var(--good); }
+.cgp-graph .mark.minus { fill:var(--flip-ink); }
+.cgp-graph .io rect { fill:var(--ink); }
+.cgp-graph .io text { fill:var(--surface); font-weight:800; font-size:22px; text-anchor:middle; dominant-baseline:central; }
+.cgp-graph .io.out rect { fill:var(--s1); }
+.cgp-graph .io.out text { fill:var(--on-s1); }
+.cgp-graph .io.out text.name { font-size:18px; }
+.cgp-graph .io.out.changed rect { fill:var(--flip); }
+.cgp-graph .io text.addr, .cgp-graph .io.out text.addr { fill:var(--ink2); font-size:13px; font-weight:600; }
+
+.cgp-legend { display:flex; gap:18px; justify-content:center; align-items:center; font-size:16px; color:var(--ink2); height:22px; white-space:nowrap; }
+.cgp-legend .k { display:inline-block; width:22px; height:14px; vertical-align:-2px; border-radius:3px; }
+.cgp-legend .k.used { background:var(--cgp-used); border:2px solid var(--ink); }
+.cgp-legend .k.idle { border:2px dashed var(--axis); }
+.cgp-legend .k.changed { background:var(--flip-bg); border:2px solid var(--flip); }
+.cgp-legend .k.newwire { height:0; border-top:4px solid var(--flip); vertical-align:3px; }
+.cgp-legend .k.oldwire { height:0; border-top:3px dashed var(--flip); vertical-align:3px; }
+.cgp-legend .plus { color:var(--good); }
+.cgp-legend .minus { color:var(--flip-ink); }
+
+.cgp-genotype { display:flex; flex-wrap:wrap; justify-content:center; align-content:center; gap:4px; height:100px; padding:0 6px; overflow:hidden; }
+.cgp-genotype .gg { display:flex; flex-direction:column; align-items:center; width:52px; padding:0; border:2px solid var(--ink2); border-radius:6px; background:var(--surface); color:var(--ink); font-family:inherit; line-height:1.15; cursor:default; }
+.cgp-genotype .gg.idle { border-style:dashed; border-color:var(--axis); color:var(--ink2); }
+.cgp-genotype .gg.hi { border-color:var(--s1); box-shadow:0 0 0 2px var(--s1); }
+.cgp-genotype .h { font-size:12px; color:var(--ink2); }
+.cgp-genotype .cells { display:flex; flex-wrap:wrap; justify-content:center; column-gap:6px; font:700 16px ui-monospace,Consolas,monospace; }
+.cgp-genotype .c { min-width:14px; border-radius:3px; }
+.cgp-genotype .c.fn { flex-basis:100%; }
+.cgp-genotype .gg.output .cells { min-height:37px; align-items:center; }
+.cgp-genotype .c.mut { background:var(--flip-bg); color:var(--flip-ink); outline:2px solid var(--flip); }
+.cgp-genotype .was { font-size:11px; color:var(--flip-ink); height:13px; white-space:nowrap; overflow:hidden; max-width:100%; }
+.cgp-genotype.dense { gap:2px; }
+.cgp-genotype.dense .gg { width:43px; }
+.cgp-genotype.dense .h { font-size:10px; }
+.cgp-genotype.dense .cells { font-size:13px; column-gap:3px; }
+.cgp-genotype.dense .c { min-width:10px; }
+.cgp-genotype.dense .gg.output .cells { min-height:30px; }
+.cgp-genotype.dense .was { font-size:9px; }
+
+.projector .cgp-program h2 { font-size:25px; }
+.projector .cgp-graph .wire { stroke-width:3.5; }
+.projector .cgp-graph .wire.idle { stroke-width:2.5; }
+.projector .cgp-graph .wire.new { stroke-width:6; }
+.projector .cgp-graph .node .addr, .projector .cgp-graph .io text.addr { font-size:15px; }
+.projector .cgp-legend { font-size:18px; gap:12px; }
+.projector .cgp-genotype .cells { font-size:18px; }
+.projector .cgp-genotype.dense .cells { font-size:14px; }
