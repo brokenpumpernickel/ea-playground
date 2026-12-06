@@ -50,6 +50,21 @@ export function createCgpSession(options: CgpSessionOptions) {
     stageName: cgpStageName,
     resetReason: 'These settings fix the starting program, so they cannot change a run that is already going.',
 
+    /** Names of the settings that have been changed and wait for the next generation. */
+    get pending(): string[] {
+      void core.session.version;
+      const waiting = run.pendingParameters;
+      if (!waiting) return [];
+      const running = run.snapshot(run.lastCycle).params;
+      return [
+        ...(waiting.children !== running.children ? ['children'] : []),
+        ...(waiting.mutation.enabled !== running.mutation.enabled ? ['mutation on/off'] : []),
+        ...(waiting.mutation.probability !== running.mutation.probability ? ['mutation probability'] : []),
+        ...(waiting.acceptEqual !== running.acceptEqual ? ['accept equal'] : []),
+        ...(waiting.stop.generationLimit !== running.stop.generationLimit ? ['generation limit'] : []),
+      ];
+    },
+
     /** Asks to leave for a GA problem, opened with that problem's own defaults; held until confirmed. */
     requestProblemSwitch(id: string) {
       const entry = id === cgpMenuEntry.id ? undefined : entryOf(id);

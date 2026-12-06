@@ -1279,3 +1279,47 @@ svg.ringlayer .nicheLabel { font-size:13px; font-weight:700; fill:#fff; stroke:r
 .projector .cgp-truth td { font-size:21px; }
 .projector .cgp-truth th { font-size:17px; }
 .projector .cgp-code ol { font-size:17px; }
+
+.cgp-children { left:1248px; top:674px; width:648px; height:328px; }
+.cgp-children .ph { height:40px; padding:0 16px; align-items:center; }
+.cgp-children h2 { margin:0; font-size:21px; white-space:nowrap; }
+.cgp-children .r { font-size:17px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; margin-left:12px; }
+.cgp-cards { display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:6px; padding:6px 8px 0; height:212px; }
+.cgp-cards.many { grid-template-columns:repeat(4, minmax(0, 1fr)); }
+.cgp-cards .child { display:flex; gap:8px; align-items:center; border:2px solid var(--ink2); border-radius:10px; padding:2px 8px; background:var(--surface); color:var(--ink); text-align:left; font:inherit; min-width:0; overflow:hidden; cursor:pointer; }
+.cgp-cards .child.future { border-style:dashed; border-color:var(--axis); color:var(--ink2); justify-content:center; font-size:17px; cursor:default; }
+.cgp-cards .child.view { background:var(--wash); box-shadow:0 0 0 3px var(--s1) inset; }
+.cgp-cards .child.win { border-color:var(--good); border-width:4px; padding:0 6px; }
+.cgp-cards .txt { display:flex; flex-direction:column; font-size:15px; line-height:1.3; min-width:0; white-space:nowrap; }
+.cgp-cards .txt b { font-size:17px; }
+.cgp-cards .txt .took { font-size:15px; color:var(--ok-ink); }
+.cgp-cards.many .child { flex-direction:column; gap:0; justify-content:center; text-align:center; padding:0 2px; }
+.cgp-cards.many .txt { align-items:center; font-size:13px; line-height:1.15; }
+.cgp-cards.many .txt b { font-size:14px; }
+.cgp-cards.many .txt .took { font-size:13px; }
+.badge-v { align-self:flex-start; font-weight:800; font-size:14px; border:2px solid var(--ink2); border-radius:6px; padding:0 6px; }
+.cgp-cards.many .badge-v { align-self:center; font-size:12px; padding:0 3px; border-width:1.5px; }
+.badge-v.better { color:var(--ok-ink); border-color:var(--good); }
+.badge-v.worse { color:var(--flip-ink); border-color:var(--flip); }
+.badge-v.silent { border-style:dashed; }
+.cgp-thumb { flex:none; }
+.cgp-thumb path { fill:none; stroke:var(--ink2); stroke-width:1; }
+.cgp-thumb .n { fill:none; stroke:var(--axis); stroke-width:1; }
+.cgp-thumb .n.u { fill:var(--s1); stroke:var(--s1); }
+.cgp-thumb .n.c { stroke:var(--flip); stroke-width:2.5; }
+.cgp-thumb .n.c.u { fill:var(--flip); }
+.cgp-thumb circle { fill:var(--ink); }
+.cgp-children #narr { bottom:8px; left:8px; right:8px; height:56px; font-size:19px; }
+.cgp-children #narr[data-long="1"] { font-size:16px; }
+.cgp-children #narr[data-long="2"] { font-size:14px; }
+
+.projector .cgp-children h2 { font-size:23px; }
+.projector .cgp-cards .txt { font-size:17px; }
+.projector .cgp-cards .txt b { font-size:19px; }
+.projector .cgp-cards.many .txt { font-size:14px; }
+.projector .cgp-cards.many .txt b { font-size:15px; }
+.projector .badge-v { font-size:16px; }
+.projector .cgp-cards.many .badge-v { font-size:13px; }
+.projector .cgp-children #narr { font-size:20px; }
+.projector .cgp-children #narr[data-long="1"] { font-size:17px; }
+.projector .cgp-children #narr[data-long="2"] { font-size:15px; }
