@@ -27,6 +27,6 @@ Everything but the instructor's step-through is done.
 - **Classroom scenario** (`e2e/classroom-m10.spec.ts`, nine screenshots in `../screenshots/`): a formula stepped decision by decision to its solution and back to generation 131, the two drift presets, a change that waits for the next generation, a link opened in a fresh page, all compared with the engine.
 - **Docs:** glossary, README, the spec's "As built" notes.
 - **Checks:** 2,557 unit tests; `npm run check` clean; 1,158 end-to-end tests (59 skipped without their switches).
-- **Published site:** two CGP link checks added to `published.spec.ts`.
+- **Published site:** two CGP link checks added to `published.spec.ts`; after the deploy, all 19 published tests pass against https://brokenpumpernickel.github.io/ea-playground/.
 
 **For the instructor:** step through a curve (preset "Building a formula") and a circuit (the two "Drift" presets) in projector mode.
