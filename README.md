@@ -1,6 +1,9 @@
 # Evolutionary algorithms teaching app
 
-An interactive web app for teaching evolutionary algorithms, starting with genetic algorithms: step through evaluation, selection, pairing, crossover, mutation and replacement, and watch both the fitness and the actual solutions change. Examples so far: Goldberg's x² and a target string.
+An interactive web app for teaching evolutionary algorithms: step through a run one decision at a time, and watch both the fitness and the actual solutions change.
+
+- **Genetic algorithms** (selection, pairing, crossover, mutation, evaluation, replacement) on Goldberg's x², a target string, the knapsack, deceptive trap functions, two-variable fitness landscapes and the travelling salesman problem.
+- **Cartesian genetic programming** (mutation, evaluation, selection with one parent) evolving formulas and logic circuits, with the program shown as a graph, as genes and as code, and how it changed over the generations.
 
 **Use it:** https://brokenpumpernickel.github.io/ea-playground/
 

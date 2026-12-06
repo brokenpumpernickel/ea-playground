@@ -1,6 +1,6 @@
 # Evolutionary Algorithms Teaching App
 
-An interactive web app that lets students watch and step through evolutionary algorithms, starting with genetic algorithms, so they can connect each algorithm mechanic to the changing solutions.
+An interactive web app that lets students watch and step through evolutionary algorithms, genetic algorithms and Cartesian genetic programming so far, so they can connect each algorithm mechanic to the changing solutions.
 
 ## Language
 
@@ -15,7 +15,7 @@ One full cycle that turns the current population into the next one.
 _Avoid_: Iteration, epoch, round
 
 **Stage**:
-One phase of a generation, in order: selection, pairing, crossover, mutation, evaluation of offspring, replacement. The initial population is evaluated once as a setup stage before generation 1.
+One phase of a generation, in the algorithm's fixed order. In a genetic algorithm: selection, pairing, crossover, mutation, evaluation of offspring, replacement. In Cartesian genetic programming: mutation, evaluation, selection. What the run starts from is made and evaluated once as a setup stage before generation 1.
 _Avoid_: Step (when meaning a phase), phase, operator (an operator is the method used inside a stage)
 
 **Micro-step**:
@@ -43,7 +43,7 @@ An operator setting changed mid-generation that takes effect at the next generat
 _Avoid_: Queued setting, draft setting
 
 **Reset**:
-Starting a new run from generation zero, required when changing the problem, representation, population size, initialization, or seed.
+Starting a new run from generation zero, required when changing the problem, representation, population size, initialization, or seed (in Cartesian genetic programming: the task, the grid, the gates on offer, or the seed).
 _Avoid_: Restart (ambiguous with re-running the same seed)
 
 ### Individuals and scores
@@ -274,3 +274,37 @@ One child against its nearer parent under deterministic crowding. The pair's two
 
 **Peak occupancy**:
 How many individuals lie within 1.5 of each known peak of the landscape (the broad hill and the narrow hill of Two peaks, the four places of Himmelblau), read from the decoded points of the population on show.
+
+### Cartesian genetic programming
+
+**Cartesian program**:
+A program written as a grid of nodes between its inputs and its outputs, described by a genotype of fixed length: three genes for every node (its function and its two connections) and one for every output (where it is taken from). A node connects only to inputs and to nodes in earlier columns, so there are no loops.
+_Avoid_: Tree, expression graph, network
+
+**Node**:
+One cell of the grid: a function of two values. It is there whether or not anything reads it.
+_Avoid_: Cell, neuron, operator
+
+**Address**:
+The number by which a connection or an output names its source: the inputs first, then the nodes column by column. `n5` on screen is the node at address 5.
+_Avoid_: Index, pointer, label
+
+**Node in use**:
+A node that some output depends on, directly or through other nodes. Only these make up the program that is run; the others are carried along in the genotype.
+_Avoid_: Active node (the textbook's word; give it in speech, not on screen), live node
+
+**Silent mutation**:
+A mutation that changes only genes the program does not use, so the child is the same program as its parent.
+_Avoid_: Neutral mutation (a mutation can also change the program and leave its error the same)
+
+**Neutral drift**:
+The movement of the parent among genotypes that are equally good, which happens when a child as good as its parent replaces it. Genes of unused nodes can change many times this way before something picks them up.
+_Avoid_: Random walk, stagnation
+
+**(1+λ) strategy**:
+Evolution with one parent: λ mutated copies of it are made, and the best of them replaces it if it is better, or also if it is equally good when equals are accepted. There is no population to select from and no crossover.
+_Avoid_: Hill climbing (it hides the λ), steady state
+
+**Error** (Cartesian genetic programming):
+How far a program is from its task, lower being better: the summed difference from the target over the points of a curve, or the number of wrong output bits of a circuit. A program is **solved** when every point is close enough, or every bit right.
+_Avoid_: Fitness (the app maximises fitness everywhere; on this screen students read the error), loss

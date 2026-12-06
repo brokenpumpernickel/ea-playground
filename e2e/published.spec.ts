@@ -1,8 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { formatGenes, formatTour, gaAlgorithm, landscapeDefaults, landscapeFunctionInfo, landscapeProblem, metricsOfProblem, trapProblem, tspDefaults, tspProblem, type GaParams, type KnapsackOptions, type LandscapeOptions, type TrapOptions, type TspOptions } from '../src/engine';
+import { cgpAlgorithm, cgpDefaultParams, cgpShape, nodesInUse, formatGenes, formatTour, gaAlgorithm, landscapeDefaults, landscapeFunctionInfo, landscapeProblem, metricsOfProblem, trapProblem, tspDefaults, tspProblem, type GaParams, type KnapsackOptions, type LandscapeOptions, type TrapOptions, type TspOptions } from '../src/engine';
 import { createRun } from '../src/run';
+import { cgpConfigOf } from '../src/ui/cgp/link';
+import { errorText, lineOf } from '../src/ui/cgp/lines';
 import { entryOf } from '../src/ui/problems';
 import { configOf, encodeConfig } from '../src/ui/run-config';
 import { statsLines } from '../src/ui/spread-model';
@@ -199,5 +201,32 @@ for (const [name, method] of [['sa-landscape-two-peaks-sharing', 'sharing'], ['s
     await expect(page.getByTestId('peak-readout')).toHaveText(`near: ${peaks(5)}`);
     await page.getByRole('button', { name: /Parameters/ }).click();
     await expect(page.locator('#niching-method')).toHaveValue(method);
+  });
+}
+
+for (const [label, setup, children] of [
+  ['formula', { task: 'sextic', rows: 4, cols: 8, xor: true }, 6],
+  ['circuit', { task: 'full-adder', rows: 3, cols: 6, xor: false }, 8],
+] as const) {
+  test(`the published site opens a Cartesian GP ${label} link as the same run`, async ({ page }) => {
+    const params = { ...cgpDefaultParams, children };
+    await page.goto(published! + encodeConfig(cgpConfigOf(setup, params, 31)));
+    await expect(page.getByTestId('link-notice')).toHaveCount(0);
+    await expect(page.getByTestId('problem-button')).toHaveText(/Cartesian GP/);
+    const run = createRun(cgpAlgorithm, { setup, params, seed: 31 });
+    const shape = cgpShape(setup);
+    const expectSame = async (g: number) => {
+      const parent = run.snapshot(g).state.parent;
+      await expect(page.getByTestId('cgp-error').locator('b')).toHaveText(errorText(shape, parent.error));
+      const lines = await page.getByTestId('cgp-code').locator('li:not(.removed) .t').allInnerTexts();
+      nodesInUse(shape, parent.genes).forEach((used, node) => used && expect(lines).toContain(lineOf(shape, parent.genes, node)));
+    };
+    await expectSame(0);
+    for (let g = 1; g <= 4; g++) {
+      await page.keyboard.press('g');
+      run.forwardCycle();
+    }
+    await expect(page.locator('[data-child]')).toHaveCount(children);
+    await expectSame(4);
   });
 }

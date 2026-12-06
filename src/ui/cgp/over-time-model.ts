@@ -1,5 +1,5 @@
 import { errorTolerance, nodesInUse, type CgpShape, type Chromosome } from '../../engine';
-import { errorNumber } from './lines';
+import { errorNumber, nameOf } from './lines';
 import type { CgpRun } from './session.svelte';
 
 /** The parent through the generations: its error, which nodes it uses, where its genes changed, and each improvement. */
@@ -18,6 +18,8 @@ export interface OverTime {
   readonly known: number;
   /** The generation whose parent is on show. */
   readonly shown: number;
+  /** The names of the nodes that parent uses. */
+  readonly shownNodes: readonly string[];
   /** How many generations the picture has room for. */
   readonly span: number;
   readonly errors: readonly number[];
@@ -70,14 +72,16 @@ export function overTime(shape: CgpShape, run: CgpRun, atCycleEnd: boolean): Ove
   frames[current] = { ...frames[current]!, current: true };
 
   const first = errors[0] || 1;
-  return { known, shown, span: Math.max(60, known + 1), errors, height: (error) => Math.sqrt(error / first), runs, changes, frames };
+  const shownNodes = usedBy(shape, run.snapshot(shown).state.parent.genes).flatMap((used, node) => (used ? [nameOf(shape, shape.task.inputs.length + node)] : []));
+  return { known, shown, shownNodes, span: Math.max(60, known + 1), errors, height: (error) => Math.sqrt(error / first), runs, changes, frames };
 }
 
 /** The generation under a horizontal position of the plot, kept within what is known. */
 export const generationAt = (x: number, gutter: number, cellWidth: number, known: number): number => Math.max(0, Math.min(known, Math.floor((x - gutter) / cellWidth)));
 
-/** Which node rows of the activity picture are named, so that the names never overlap. */
-export function labelledNodes(nodes: number, height: number): number[] {
-  const step = Math.max(1, Math.ceil(16 / (height / nodes)));
-  return Array.from({ length: Math.ceil(nodes / step) }, (_, k) => k * step);
+/** Which node rows of the activity picture are named, and where, so that the names never overlap one another or what is below. */
+export function labelledNodes(nodes: number, height: number): { readonly node: number; readonly y: number }[] {
+  const row = height / nodes;
+  const step = Math.max(1, Math.ceil(16 / row));
+  return Array.from({ length: Math.ceil(nodes / step) }, (_, k) => ({ node: k * step, y: k * step * row + 11 })).filter((label) => label.y <= height);
 }

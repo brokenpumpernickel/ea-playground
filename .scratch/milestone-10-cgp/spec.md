@@ -1,6 +1,6 @@
 # Milestone 10: Cartesian genetic programming
 
-Status: specified from the grill (round 1 "Yes to all") and the reviewed mock ("Yes to all, go ahead"). Next: the tickets in order.
+Status: built; awaiting the instructor's step-through. Specified from the grill (round 1 "Yes to all") and the reviewed mock ("Yes to all, go ahead").
 
 Vocabulary follows `CONTEXT.md`. New terms for the glossary when built: **Cartesian program**, **node**, **address**, **node in use**, **silent mutation**, **neutral drift**, **(1 + λ) strategy**.
 
@@ -51,3 +51,13 @@ Crossover for CGP; functions of one input or of more than two; evolved constants
 ## Tickets
 
 01 mock · 02 engine: programs · 03 engine: evolution · 04 the shell serves two algorithms · 05 program view · 06 behaviour view · 07 children and stages · 08 the program over time · 09 drawer and links · 10 presets · 11 review.
+
+## As built (recorded at the end of the milestone)
+
+- **Grid.** At most 10 columns, so the mock's single long row of 18 is not available.
+- **The error cap** of 1000 per point was not in the mock. It matters: within ten columns a program can overflow (1 ÷ x squared nine times).
+- **Measured** over seeds 1 to 100, 2000 generations, 3 × 6, 4 children, p = 0.05 (solved with equals accepted / refused): x² + x 100 / 93; quartic 78 / 36; sextic 30 / 3; half adder 100 / 98; parity 100 / 89; full adder 86 / 14; parity without XOR 24 / 3; full adder without XOR 7 / 0.
+- **Presets.** Five (a formula; drift on and off; parity with and without XOR); their numbers are asserted in `src/ui/cgp/presets.test.ts`. The seeds of the pairs were chosen to show a clear difference, and the texts give the figures over 100 seeds beside the single run.
+- **Differences from the shell the GA uses.** No keys E (focus view) or F (function) on the CGP screen. With a preset loaded the task name moves from its chip to the line under the title.
+- **Shared with the GA, changed here.** The history bar omits stage and generation ticks when cells get too narrow, drops labels that would be cut at the ends, and spaces four-figure labels further apart.
+- **Evidence.** Criteria 1 to 4 by the unit tests; 5 by `cgp-geometry.spec.ts` and `cgp-layout.spec.ts`; 6 by `cgp-a11y.spec.ts`; 7 by `link.test.ts`, `cgp-drawer.spec.ts` and `presets.test.ts`; 8 by `published.spec.ts`, `classroom-m10.spec.ts` (with `screenshots/`) and the instructor's step-through.

@@ -32,12 +32,12 @@
         <div class="child future" data-child={card.number} data-state={card.state}>Child {card.number}<span class="sr-only">: not made yet</span></div>
       {:else}
         <button type="button" class="child" class:view={card.viewing} class:win={card.wins} data-child={card.number} data-state={card.state} aria-pressed={card.viewing} aria-label={card.label} onclick={() => onpick(card.number)}>
-          <Thumbnail thumb={thumbModel(shape, card.genes!, children.base, many ? 104 : 124, many ? 44 : 84)} />
+          <Thumbnail thumb={thumbModel(shape, card.genes!, children.base, many ? 104 : 108, many ? 44 : 84)} />
           <span class="txt">
             <span><b>Child {card.number}</b> · {card.changed} {card.changed === 1 ? 'gene' : 'genes'}</span>
             {#if card.state === 'scored'}
               <span>{card.error}{#if card.wins}<b class="took">&nbsp;→ parent</b>{/if}</span>
-              <span class="badge-v {card.verdict}">{verdictWords[card.verdict!].mark} {many && card.verdict === 'equal' ? 'same error' : verdictWords[card.verdict!].text}</span>
+              <span class="badge-v {card.verdict}">{verdictWords[card.verdict!].mark} {verdictWords[card.verdict!].text}</span>
             {:else}<span class="muted">not evaluated yet</span>{/if}
           </span>
         </button>

@@ -72,6 +72,14 @@ describe('scrub model', () => {
     expect(many.labels[0]!.generation).toBe(0);
   });
 
+  test('labels of a long record are spaced for their length: four-figure generations need more room', () => {
+    // a label is at most about 11 per character in projector type, with a gap between neighbours
+    const long = scrubModel(make(1200), 1440);
+    expect(long.labelStep * long.cellWidth).toBeGreaterThanOrEqual('gen 1200'.length * 11 + 10);
+    const short = scrubModel(make(40), 1440);
+    expect(short.labelStep * short.cellWidth).toBeLessThan(120);
+  });
+
   test('the position text for the setup, a stage entry and the end of a generation', () => {
     const run = make(2);
     run.moveTo({ cycle: 0, stage: 0, micro: 6 });

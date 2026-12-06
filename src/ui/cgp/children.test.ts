@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { cgpDefaultParams, cgpShape, type CgpEvent, type CgpParams } from '../../engine';
 import { createFakeScheduler } from '../../run/fake-scheduler';
-import { childCards, narration } from './children-model';
+import { childCards, narration, verdictWords } from './children-model';
 import { createCgpSession, type CgpSession } from './session.svelte';
 import { thumbModel } from './thumb-model';
 
@@ -62,6 +62,14 @@ describe('the cards', () => {
     const card = cards(s, 2).cards;
     expect(card.map((c) => c.viewing)).toEqual([false, true, false, false]);
     expect(card[1]!.label).toMatch(/^Child 2: \d+ genes? changed, error [\d.]+, (better|worse|same program|new program, same error)/);
+  });
+
+  test('an equally good new program is said in full, though its badge has room only for the short words', () => {
+    const s = make();
+    const g = find(s, (events) => events.some((e) => e.stage === 'evaluation' && e.verdict === 'equal'));
+    const child = eventsOf(s, g, 'evaluation').find((e) => e.verdict === 'equal')!.child;
+    expect(cards(s).cards[child - 1]!.label).toContain(', new program, same error');
+    expect(verdictWords.equal.text).toBe('same error');
   });
 
   test('as many cards as the generation had children, also when the setting has changed since', () => {

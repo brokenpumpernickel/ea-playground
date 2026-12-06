@@ -41,5 +41,5 @@ test('a frame, a click on the plot and the keyboard go to a generation', async (
   await page.keyboard.press('ArrowRight');
   await expect(gen).toContainText('Generation 1');
   await expect(timeline).toHaveAttribute('aria-valuenow', '1');
-  await expect(timeline).toHaveAttribute('aria-valuetext', /^Generation 1, error [\d.]+\. Over 229 generations the parent improved \d+ times, from error [\d.]+ to error 0\.$/);
+  await expect(timeline).toHaveAttribute('aria-valuetext', /^Generation 1, error [\d.]+, in use: n\d+(, n\d+)*\. Over 229 generations the parent improved \d+ times, from error [\d.]+ to error 0\.$/);
 });

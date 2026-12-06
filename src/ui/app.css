@@ -1331,9 +1331,9 @@ svg.ringlayer .nicheLabel { font-size:13px; font-weight:700; fill:#fff; stroke:r
 .cgp-overtime .r { font-size:17px; white-space:nowrap; display:flex; align-items:center; gap:8px; }
 .cgp-overtime .key { display:inline-block; width:18px; height:10px; border-radius:2px; margin-left:6px; }
 .cgp-overtime .key.used { background:var(--s1); }
-.cgp-overtime .key.changed { background:var(--flip); }
-.cgp-film { display:flex; gap:8px; height:86px; padding:5px 10px 3px; overflow-x:auto; overflow-y:hidden; position:relative; }
-.cgp-film .frame { flex:none; display:flex; flex-direction:column; align-items:center; width:124px; height:70px; padding:1px 0 0; border:2px solid var(--axis); border-radius:8px; background:var(--surface); color:var(--ink); font:600 13px system-ui,"Segoe UI",sans-serif; cursor:pointer; overflow:hidden; }
+.cgp-overtime .key.changed { background:var(--flip); width:11px; height:11px; border-radius:50%; }
+.cgp-film { display:flex; gap:8px; height:86px; padding:3px 10px 0; overflow-x:auto; overflow-y:hidden; position:relative; scrollbar-width:thin; }
+.cgp-film .frame { flex:none; display:flex; flex-direction:column; align-items:center; width:124px; height:70px; padding:1px 0 0; border:2px solid var(--axis); border-radius:8px; background:var(--surface); color:var(--ink); font:600 13px/1 system-ui,"Segoe UI",sans-serif; cursor:pointer; overflow:hidden; }
 .cgp-film .frame.cur { border-color:var(--s1); border-width:4px; padding:0; }
 .cgp-timeline { padding:0 6px; cursor:pointer; touch-action:none; }
 .cgp-timeline:focus-visible { outline:3px solid var(--acc); outline-offset:-3px; }

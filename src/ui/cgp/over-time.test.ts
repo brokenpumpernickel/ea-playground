@@ -66,6 +66,18 @@ describe('the program over time', () => {
     expect(model(s).frames.map((f) => [f.generation, f.current])).toEqual([[0, false], [1, true], [2, false]]);
   });
 
+  test('names the nodes in use by the generation on show, for those who cannot read the picture', () => {
+    const s = make();
+    for (let g = 0; g < 229; g++) s.stepGeneration();
+    const shape = cgpShape(s.run.setup);
+    for (const g of [0, 50, 229]) {
+      s.scrubTo({ cycle: g, stage: s.run.layout(g).length - 1, micro: s.run.layout(g).at(-1)!.micros });
+      const used = nodesInUse(shape, s.run.snapshot(g).state.parent.genes);
+      expect(model(s).shownNodes).toEqual(used.flatMap((u, node) => (u ? [`n${node + 2}`] : [])));
+    }
+    expect(model(s).shownNodes).toContain('n16');
+  });
+
   test('the error scale is a square root, from the first error down to zero', () => {
     const m = model(make());
     expect(m.height(m.errors[0]!)).toBe(1);
@@ -81,9 +93,16 @@ describe('the program over time', () => {
   });
 
   test('node labels never crowd: one for each so many rows', () => {
-    expect(labelledNodes(18, 112)).toEqual([0, 3, 6, 9, 12, 15]);
-    expect(labelledNodes(2, 112)).toEqual([0, 1]);
-    expect(labelledNodes(50, 112)).toEqual([0, 8, 16, 24, 32, 40, 48]);
+    const named = (nodes: number) => labelledNodes(nodes, 112).map((l) => l.node);
+    expect(named(18)).toEqual([0, 3, 6, 9, 12, 15]);
+    expect(named(2)).toEqual([0, 1]);
+    // the eighth name of 50 rows would fall below the picture
+    expect(named(50)).toEqual([0, 8, 16, 24, 32, 40]);
+    for (const nodes of [1, 2, 5, 18, 21, 50]) {
+      const ys = labelledNodes(nodes, 118).map((l) => l.y);
+      expect(ys.at(-1)).toBeLessThanOrEqual(118);
+      ys.slice(1).forEach((y, k) => expect(y - ys[k]!).toBeGreaterThanOrEqual(16 - 1e-9));
+    }
   });
 
   test('two thousand generations are quick to draw', () => {

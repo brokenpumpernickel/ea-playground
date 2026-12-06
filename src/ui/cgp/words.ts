@@ -21,7 +21,8 @@ export function cgpBrand(task: CgpTask, fromPreset = false): Brand {
     id: cgpMenuEntry.id,
     name: cgpMenuEntry.name,
     logo: 'ƒ⊞',
-    subtitle: `${fromPreset ? task.name : kind} · ${symbols}`,
+    // a formula needs "y =" and a word before the operators, or the two run together
+    subtitle: !fromPreset ? `${kind} · ${symbols}` : task.kind === 'curve' ? `y = ${task.name} from ${symbols}` : `${task.name} · ${symbols}`,
     ...(fromPreset ? {} : { chip: task.name }),
   };
 }

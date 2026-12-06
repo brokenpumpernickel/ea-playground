@@ -9,11 +9,12 @@ type CgpView = View<CgpState, CgpEvent>;
 type Of<S extends CgpEvent['stage']> = Extract<CgpEvent, { stage: S }>;
 const of = <S extends CgpEvent['stage']>(events: readonly CgpEvent[], stage: S): Of<S>[] => events.filter((e): e is Of<S> => e.stage === stage);
 
-export const verdictWords: Record<CgpVerdict, { readonly mark: string; readonly text: string }> = {
-  better: { mark: '▲', text: 'better' },
-  equal: { mark: '≈', text: 'new program, same error' },
-  silent: { mark: '=', text: 'same program' },
-  worse: { mark: '▼', text: 'worse' },
+/** A verdict on a card (`text`, short enough for the badge) and as it is said in full (`said`). */
+export const verdictWords: Record<CgpVerdict, { readonly mark: string; readonly text: string; readonly said: string }> = {
+  better: { mark: '▲', text: 'better', said: 'better' },
+  equal: { mark: '≈', text: 'same error', said: 'new program, same error' },
+  silent: { mark: '=', text: 'same program', said: 'same program' },
+  worse: { mark: '▼', text: 'worse', said: 'worse' },
 };
 
 export interface ChildCard {
@@ -56,7 +57,7 @@ export function childCards(shape: CgpShape, run: CgpRun, view: CgpView, viewing:
     const base = { number, genes: mutation.after, changed, viewing: viewing === number, wins };
     if (!evaluation) return { ...base, state: 'made', label: `Child ${number}: ${genes}, not evaluated yet` };
     const error = errorText(shape, evaluation.individual.error);
-    return { ...base, state: 'scored', error, verdict: evaluation.verdict, label: `Child ${number}: ${genes}, ${error}, ${verdictWords[evaluation.verdict].text}${wins ? ', takes the parent’s place' : ''}` };
+    return { ...base, state: 'scored', error, verdict: evaluation.verdict, label: `Child ${number}: ${genes}, ${error}, ${verdictWords[evaluation.verdict].said}${wins ? ', takes the parent’s place' : ''}` };
   });
   return {
     title: generation === 0 ? 'Children' : `Children of generation ${generation}`,

@@ -177,6 +177,13 @@ describe('the gates on offer', () => {
 });
 
 describe('loading a preset', () => {
+  test('a formula under the title is kept apart from its operators', () => {
+    const session = createCgpSession({ scheduler: createFakeScheduler() });
+    session.requestPreset(grows);
+    session.confirmReset();
+    expect(session.brand.subtitle).toBe('y = x⁴ + x³ + x² + x from + − × ÷');
+  });
+
   test('asks first, then restarts with its setup, parameters and seed, and says whose it is', () => {
     const session = createCgpSession({ scheduler: createFakeScheduler() });
     session.stepGeneration();

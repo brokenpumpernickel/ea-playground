@@ -18,7 +18,8 @@
   });
 
   const W = 1196;
-  const gutter = 44;
+  /** Room for the row names, "wrong" in projector type included. */
+  const gutter = 52;
   const errorHeight = 62;
   const rowsHeight = 118;
   const cell = $derived((W - gutter - 4) / model.span);
@@ -99,11 +100,11 @@
         tabindex={i === current ? 0 : -1}
         bind:this={buttons[i]}
         aria-pressed={frame.current}
-        aria-label="Generation {frame.generation}: {errorText(shape, model.errors[frame.generation]!)}, {frame.inUse} nodes in use"
+        aria-label="Generation {frame.generation}: {errorText(shape, model.errors[frame.generation]!)}, {frame.inUse} {frame.inUse === 1 ? 'node' : 'nodes'} in use"
         onclick={() => jump(frame.generation)}
         onkeydown={(e) => filmKey(e, i)}
       >
-        <Thumbnail thumb={thumbModel(shape, frame.genes, frame.base, 112, 46)} />
+        <Thumbnail thumb={thumbModel(shape, frame.genes, frame.base, 112, 43)} />
         <span>gen {frame.generation} · {frame.error}</span>
       </button>
     {/each}
@@ -116,7 +117,7 @@
     aria-valuemin={0}
     aria-valuemax={model.known}
     aria-valuenow={model.shown}
-    aria-valuetext="Generation {model.shown}, {errorText(shape, model.errors[model.shown]!)}. {summary}"
+    aria-valuetext="Generation {model.shown}, {errorText(shape, model.errors[model.shown]!)}, {model.shownNodes.length === 0 ? 'no node in use' : `in use: ${model.shownNodes.join(', ')}`}. {summary}"
     data-testid="cgp-timeline"
     onpointerdown={click}
     onkeydown={plotKey}
@@ -136,9 +137,9 @@
       <path class="used" d={usedPath} data-testid="cgp-raster-used" />
       <path class="changed idle" d={changedPath(false)} />
       <path class="changed" d={changedPath(true)} />
-      {#each labelledNodes(shape.nodes, rowsHeight) as node (node)}<text x={gutter - 6} y={Math.max(9, node * rowH + Math.min(rowH, 10))} text-anchor="end">n{shape.task.inputs.length + node}</text>{/each}
+      {#each labelledNodes(shape.nodes, rowsHeight) as label (label.node)}<text x={gutter - 6} y={label.y} text-anchor="end">n{shape.task.inputs.length + label.node}</text>{/each}
       <text x={gutter - 6} y={rowsHeight + 13} text-anchor="end">gen</text>
-      {#each ticks as g (g)}<text x={X(g)} y={rowsHeight + 13} text-anchor={g === 0 ? 'start' : 'middle'}>{g}</text>{/each}
+      {#each ticks as g (g)}<text x={X(g)} y={rowsHeight + 13} text-anchor={g === 0 ? 'start' : X(g) > W - 24 ? 'end' : 'middle'}>{g}</text>{/each}
       <rect class="cursor" x={X(model.shown + 0.5) - 1} y="0" width="2" height={rowsHeight} />
     </svg>
   </div>
