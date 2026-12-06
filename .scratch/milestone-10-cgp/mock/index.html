@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cartesian GP – design mock (throwaway)</title>
+<link rel="stylesheet" href="mock.css">
+</head>
+<body>
+<main id="canvas">
+  <header id="top">
+    <div id="brand">
+      <span class="logo" aria-hidden="true">ƒ⊞</span>
+      <div>
+        <select id="task" aria-label="Task">
+          <optgroup label="Fit a curve">
+            <option value="quadratic">x² + x</option>
+            <option value="quartic" selected>x⁴ + x³ + x² + x</option>
+            <option value="sextic">x⁶ − 2x⁴ + x²</option>
+          </optgroup>
+          <optgroup label="Build a circuit">
+            <option value="halfadder">Half adder</option>
+            <option value="parity">3-bit even parity</option>
+            <option value="fulladder">Full adder</option>
+          </optgroup>
+        </select>
+        <div class="s" id="subtitle"></div>
+      </div>
+    </div>
+    <ol id="ribbon" aria-label="Stages of a generation"></ol>
+    <div id="gen"><div class="g" id="gentitle"></div><div class="l" id="genline"></div></div>
+  </header>
+
+  <nav id="transport">
+    <button class="btn quiet" id="reset" title="Reset to generation 0">↺</button>
+    <button class="btn quiet" id="back">◂ Back <kbd>←</kbd></button>
+    <button class="btn primary" id="micro">Micro-step ▸ <kbd>→</kbd></button>
+    <button class="btn" id="stage">Stage ▸▸ <kbd>⇧→</kbd></button>
+    <button class="btn" id="generation">Generation ⏭ <kbd>G</kbd></button>
+    <span class="vsep"></span>
+    <button class="btn" id="play">▶ Run <kbd>Space</kbd></button>
+    <button class="btn quiet" id="toend">Run to stop</button>
+    <select id="speed" aria-label="Playback speed"><option value="0">Slow</option><option value="1">Medium</option><option value="2" selected>Fast</option><option value="3">Max</option></select>
+    <span class="vsep"></span>
+    <label class="field">Seed <input id="seed" type="number" value="42"></label>
+    <span class="vsep"></span>
+    <label class="field">Grid <select id="grid"><option value="3x6" selected>3 × 6</option><option value="1x18">1 × 18</option><option value="2x4">2 × 4</option><option value="4x8">4 × 8</option><option value="5x10">5 × 10</option></select></label>
+    <label class="field">Children <select id="lambda"><option>1</option><option>2</option><option selected>4</option><option>8</option></select></label>
+    <label class="field">Mutation <select id="p"><option value="0">off</option><option value="0.02">0.02</option><option value="0.05" selected>0.05</option><option value="0.1">0.10</option><option value="0.2">0.20</option></select></label>
+    <label class="field check"><input id="neutral" type="checkbox" checked> Accept equal</label>
+    <label class="field check" id="xorfield"><input id="xor" type="checkbox" checked> XOR</label>
+    <span style="flex:1"></span>
+    <button class="btn quiet" id="theme" title="Light or dark">◐</button>
+  </nav>
+
+  <section class="panel" id="programpanel">
+    <div class="ph"><h2 id="programtitle">Program</h2><div class="r"><label class="check"><input id="unused" type="checkbox"> show unused wiring</label></div></div>
+    <svg id="graph" viewBox="0 0 1200 350" role="img"></svg>
+    <div class="legend">
+      <span><i class="k used"></i> in use</span><span><i class="k idle"></i> not in use</span><span><i class="k changed"></i> ✱ gene changed</span>
+      <span><b class="plus">＋</b> now in use</span><span><b class="minus">−</b> dropped</span><span><i class="k newwire"></i> new wire</span><span><i class="k oldwire"></i> removed wire</span>
+      <span class="muted">upper wire = left operand</span>
+    </div>
+    <div class="ghead">Genotype <span class="muted">(function, input, input for every node, then the output addresses)</span></div>
+    <div id="genotype"></div>
+  </section>
+
+  <section class="panel" id="behaviourpanel">
+    <div class="ph"><h2>What it computes</h2><div class="r" id="errline"></div></div>
+    <div id="behaviour"></div>
+    <div class="ghead">Program as code <span class="muted" id="codenote"></span></div>
+    <ol id="code"></ol>
+  </section>
+
+  <section class="panel" id="historypanel">
+    <div class="ph"><h2>The program over time</h2><div class="r">curve: error (square-root scale) · filled: node in use · <span class="orange">orange</span>: its genes changed (pale if not in use) · click to jump</div></div>
+    <div id="film" aria-label="Each improvement"></div>
+    <canvas id="errplot" width="1196" height="56"></canvas>
+    <canvas id="raster" width="1196" height="184"></canvas>
+  </section>
+
+  <section class="panel" id="childpanel">
+    <div class="ph"><h2 id="childtitle">Children</h2><div class="r" id="childnote"></div></div>
+    <div id="children"></div>
+    <div id="narr"></div>
+  </section>
+</main>
+<script src="cgp.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
