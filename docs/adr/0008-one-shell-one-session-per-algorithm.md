@@ -1,0 +1,5 @@
+# One app shell, one session per algorithm
+
+Cartesian genetic programming is the second algorithm that ADR 0003 waited for. The two share exactly what the run layer already knew: a cursor over cycles, stages and micro-steps, playback, a history, and the notices shown before something is thrown away. That part of the UI session is now `session-core.svelte.ts`; the GA session and the Cartesian GP session add their own views and words on top, and the top bar, transport, history strip and notices depend only on the `ShellSession` interface. The app holds one session at a time and builds a new one when the algorithm changes, so no screen ever has to cope with the other algorithm's state.
+
+We considered one session with a union of both algorithms' views, and a plug-in registry of algorithms. The union would put an "is this the GA?" test in front of every getter; a registry is a framework for a variety we do not have yet. The views themselves share nothing but styling: a population table and a program graph have no useful common abstraction.

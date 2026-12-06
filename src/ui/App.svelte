@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount, setContext } from 'svelte';
+  import { onMount, setContext, tick } from 'svelte';
   import { FocusView, focusContextKey } from './focus-view.svelte';
   import DiscardNotice from './DiscardNotice.svelte';
   import Drawer from './Drawer.svelte';
@@ -10,7 +10,10 @@
   import ResetNotice from './ResetNotice.svelte';
   import { targetOf } from './problems';
   import { setupOf } from './run-config';
-  import { createSession } from './session.svelte';
+  import CgpScreen from './cgp/CgpScreen.svelte';
+  import { createCgpSession, type CgpSession } from './cgp/session.svelte';
+  import { createSession, type Session } from './session.svelte';
+  import type { SessionStart } from './session-start';
   import { startupOf } from './share-link';
   import { bagContextKey, type BagGetter } from './bag-context';
   import { blockContextKey, type BlockGetter } from './block-context';
@@ -35,21 +38,30 @@
       /* some contexts refuse to rewrite the address; the link is then simply still there */
     }
   }
-  const session = createSession({
-    config: startConfig && { setup: setupOf(startConfig), params: startConfig.params, seed: startConfig.seed, problem: startConfig.problem, options: startConfig.options },
-    scheduler: { setTimeout: (callback, ms) => window.setTimeout(callback, ms), clearTimeout: (handle) => window.clearTimeout(handle as number) },
-    reducedMotion,
-  });
+  /** The running algorithm and its session; another algorithm is another session (ADR 0008). */
+  type Active = { readonly kind: 'ga'; readonly session: Session } | { readonly kind: 'cgp'; readonly session: CgpSession };
+  const build = (start: SessionStart, reduced: boolean): Active => {
+    const options = {
+      scheduler: { setTimeout: (callback: () => void, ms: number) => window.setTimeout(callback, ms), clearTimeout: (handle: unknown) => window.clearTimeout(handle as number) },
+      reducedMotion: reduced,
+      onSwitch: (next: SessionStart) => switchTo(next),
+    };
+    return start.algorithm === 'ga' ? { kind: 'ga', session: createSession({ ...options, config: start.config }) } : { kind: 'cgp', session: createCgpSession({ ...options, config: start.config }) };
+  };
+  let active = $state.raw<Active>(
+    build({ algorithm: 'ga', config: startConfig && { setup: setupOf(startConfig), params: startConfig.params, seed: startConfig.seed, problem: startConfig.problem, options: startConfig.options } }, reducedMotion),
+  );
+  const ga = () => (active.kind === 'ga' ? active.session : undefined);
 
   // views that draw chromosomes compare them with the running problem's target, when it has one
-  setContext<TargetGetter>(targetContextKey, () => targetOf(session.problemOptions));
+  setContext<TargetGetter>(targetContextKey, () => targetOf(ga()?.problemOptions));
   // and the knapsack's item row and skipped-gene marks need the running problem's bag, when it is one
-  setContext<BagGetter>(bagContextKey, () => session.bag);
-  setContext<BlockGetter>(blockContextKey, () => session.blocks);
+  setContext<BagGetter>(bagContextKey, () => ga()?.bag);
+  setContext<BlockGetter>(blockContextKey, () => ga()?.blocks);
   // and the landscape's chromosome cells (a pair, or bits grouped by variable) need the running landscape
-  setContext<LandscapeGetter>(landscapeContextKey, () => session.landscape);
+  setContext<LandscapeGetter>(landscapeContextKey, () => ga()?.landscape);
   // and a tour (a permutation of cities) is not a row of one-character genes
-  setContext<TourGetter>(tourContextKey, () => session.tour);
+  setContext<TourGetter>(tourContextKey, () => ga()?.tour);
 
   // the route map or the landscape can be given the whole centre of the screen (E, Esc); the stage panel says when a figure is on show
   const focus = new FocusView();
@@ -66,6 +78,14 @@
   };
 
   let showFunction = $state(false);
+  const switchTo = (start: SessionStart) => {
+    drawerOpen = false;
+    showFunction = false;
+    focus.leave();
+    active = build(start, typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    // the menu the choice was made in is a new one now
+    void tick().then(() => document.querySelector<HTMLElement>('[data-testid="problem-button"]')?.focus());
+  };
   let projector = $state(false);
   const setProjector = (on: boolean) => {
     projector = on;
@@ -88,6 +108,7 @@
   };
 
   const onKey = (event: KeyboardEvent) => {
+    const session = active.session;
     if (session.pendingChange || session.pendingReset || event.defaultPrevented) return;
     if (event.key === 'Escape' && drawerOpen) {
       event.preventDefault();
@@ -106,7 +127,7 @@
       editable: el.isContentEditable,
       inDialog: el.closest('[role="alertdialog"], [role="dialog"]') !== null,
     });
-    if (!action) return;
+    if (!action || (active.kind !== 'ga' && (action === 'function' || action === 'focus'))) return;
     event.preventDefault();
     if (action === 'microForward') session.stepMicro();
     else if (action === 'microBack') session.backMicro();
@@ -135,28 +156,35 @@
       /* see above */
     }
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const onMotion = () => session.setReducedMotion(motion.matches);
+    const onMotion = () => active.session.setReducedMotion(motion.matches);
     motion.addEventListener('change', onMotion);
     return () => {
       window.removeEventListener('resize', fit);
       window.removeEventListener('keydown', onKey);
       motion.removeEventListener('change', onMotion);
-      session.pause();
+      active.session.pause();
     };
   });
 </script>
 
 <div class="viewport">
   <main class="canvas" class:projector class:focused={focus.active} style="transform: translate(-50%, -50%) scale({scale}); transform-origin: center">
-    <TopBar {session} />
-    <Transport {session} {theme} toggleTheme={() => applyTheme(theme === 'light' ? 'dark' : 'light')} {drawerOpen} toggleDrawer={() => (drawerOpen ? closeDrawer() : (drawerOpen = true))} {projector} toggleProjector={() => setProjector(!projector)} />
-    <StagePanel {session} />
-    <PopulationPanel {session} />
-    <MetricsPanel {session} {showFunction} toggleFunction={() => (showFunction = !showFunction)} />
-    <HistoryStrip {session} />
-    {#if linkProblems}<LinkNotice problems={linkProblems} ondismiss={() => (linkProblems = undefined)} />{/if}
-    {#if drawerOpen}<Drawer {session} onclose={closeDrawer} />{/if}
-    {#if session.pendingChange}<DiscardNotice {session} />{/if}
-    {#if session.pendingReset}<ResetNotice {session} />{/if}
+    {#key active}
+      {@const session = active.session}
+      <TopBar {session} />
+      <Transport {session} {theme} toggleTheme={() => applyTheme(theme === 'light' ? 'dark' : 'light')} {drawerOpen} toggleDrawer={() => (drawerOpen ? closeDrawer() : (drawerOpen = true))} parameters={active.kind === 'ga'} {projector} toggleProjector={() => setProjector(!projector)} />
+      {#if active.kind === 'ga'}
+        <StagePanel session={active.session} />
+        <PopulationPanel session={active.session} />
+        <MetricsPanel session={active.session} {showFunction} toggleFunction={() => (showFunction = !showFunction)} />
+      {:else}
+        <CgpScreen session={active.session} />
+      {/if}
+      <HistoryStrip {session} />
+      {#if linkProblems}<LinkNotice problems={linkProblems} ondismiss={() => (linkProblems = undefined)} />{/if}
+      {#if drawerOpen && active.kind === 'ga'}<Drawer session={active.session} onclose={closeDrawer} />{/if}
+      {#if session.pendingChange}<DiscardNotice {session} />{/if}
+      {#if session.pendingReset}<ResetNotice {session} />{/if}
+    {/key}
   </main>
 </div>

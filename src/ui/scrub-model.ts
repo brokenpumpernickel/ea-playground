@@ -1,15 +1,14 @@
-import type { GaEvent, GaParams, GaSetup, RunState } from '../engine';
-import type { Position, Run, StageLayout } from '../run';
+import type { Position, StageLayout } from '../run';
 import { stageTitle } from './describe';
+import type { HistoryRun } from './shell';
 
 /**
  * The run history as a bar: each recorded generation gets an equal cell, each cell is split equally into its stages,
  * and a stage's micro-steps are spread across its share (0 = stage entered, the last = stage finished).
  */
-type GaRun = Run<GaSetup, GaParams, RunState, GaEvent>;
 type Layouts = readonly (readonly StageLayout[])[];
 
-export const layoutsOf = (run: GaRun): StageLayout[][] => Array.from({ length: run.lastCycle + 1 }, (_, c) => [...run.layout(c)]);
+export const layoutsOf = (run: HistoryRun): StageLayout[][] => Array.from({ length: run.lastCycle + 1 }, (_, c) => [...run.layout(c)]);
 
 export function xOfPosition(layouts: Layouts, width: number, position: Position): number {
   const cell = width / layouts.length;
@@ -50,7 +49,15 @@ export interface ScrubModel {
 
 const MIN_LABEL_SPACING = 78;
 
-export function scrubModel(run: GaRun, width: number): ScrubModel {
+/** How an algorithm names generation 0 and its stages. */
+export interface HistoryWords {
+  readonly start: string;
+  stage(name: string): string;
+}
+
+const gaWords: HistoryWords = { start: 'initial population', stage: stageTitle };
+
+export function scrubModel(run: HistoryRun, width: number, words: HistoryWords = gaWords): ScrubModel {
   const layouts = layoutsOf(run);
   const cells = layouts.length;
   const cellWidth = width / cells;
@@ -60,10 +67,10 @@ export function scrubModel(run: GaRun, width: number): ScrubModel {
   const stage = layouts[cursor.cycle]![cursor.stage]!;
   const where =
     cursor.cycle === 0
-      ? 'initial population'
+      ? words.start
       : cursor.micro === 0
-        ? `stage ${cursor.stage + 1} ${stageTitle(stage.stage)} entered`
-        : `stage ${cursor.stage + 1} ${stageTitle(stage.stage)}, micro-step ${cursor.micro} of ${stage.micros}`;
+        ? `stage ${cursor.stage + 1} ${words.stage(stage.stage)} entered`
+        : `stage ${cursor.stage + 1} ${words.stage(stage.stage)}, micro-step ${cursor.micro} of ${stage.micros}`;
 
   return {
     cells,

@@ -1,15 +1,15 @@
 <script lang="ts">
   import { layoutsOf, positionAtX, scrubModel } from './scrub-model';
-  import type { Session } from './session.svelte';
+  import type { ShellSession } from './shell';
 
-  let { session }: { session: Session } = $props();
+  let { session }: { session: ShellSession } = $props();
 
   /** The bar is drawn 1440 px wide inside the 1920-px canvas; pointer positions are scaled back to that. */
   const WIDTH = 1440;
 
   const model = $derived.by(() => {
     void session.version;
-    return scrubModel(session.run, WIDTH);
+    return scrubModel(session.run, WIDTH, { start: session.startName, stage: session.stageName });
   });
   const live = $derived(session.atLive);
   let dragging = false;

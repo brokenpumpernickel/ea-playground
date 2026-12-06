@@ -1,8 +1,8 @@
 <script lang="ts">
   import ConfirmDialog from './ConfirmDialog.svelte';
-  import type { Session } from './session.svelte';
+  import type { ShellSession } from './shell';
 
-  let { session }: { session: Session } = $props();
+  let { session }: { session: ShellSession } = $props();
 </script>
 
 <ConfirmDialog title="Discard later generations?" confirmLabel="Discard and apply" onconfirm={() => session.confirmChange()} oncancel={() => session.cancelChange()}>

@@ -1,19 +1,19 @@
 <script lang="ts">
-  import { problemEntries } from './problems';
-  import type { Session } from './session.svelte';
+  import { menuEntries } from './menu';
+  import type { ShellSession } from './shell';
 
-  let { session }: { session: Session } = $props();
+  let { session }: { session: ShellSession } = $props();
 
   let open = $state(false);
   let button: HTMLButtonElement | undefined = $state();
   let items: HTMLElement[] = $state([]);
 
-  const current = $derived(session.problemEntry.id);
+  const current = $derived(session.brand.id);
 
   function show() {
     open = true;
     // focus the current problem once the list exists
-    queueMicrotask(() => items[Math.max(0, problemEntries.findIndex((p) => p.id === current))]?.focus());
+    queueMicrotask(() => items[Math.max(0, menuEntries.findIndex((p) => p.id === current))]?.focus());
   }
   function close(returnFocus = true) {
     open = false;
@@ -24,14 +24,14 @@
     session.requestProblemSwitch(id);
   }
   function move(from: number, by: number) {
-    const next = (from + by + problemEntries.length) % problemEntries.length;
+    const next = (from + by + menuEntries.length) % menuEntries.length;
     items[next]?.focus();
   }
   function keydown(event: KeyboardEvent, index: number) {
     if (event.key === 'ArrowDown') (event.preventDefault(), move(index, 1));
     else if (event.key === 'ArrowUp') (event.preventDefault(), move(index, -1));
     else if (event.key === 'Home') (event.preventDefault(), items[0]?.focus());
-    else if (event.key === 'End') (event.preventDefault(), items[problemEntries.length - 1]?.focus());
+    else if (event.key === 'End') (event.preventDefault(), items[menuEntries.length - 1]?.focus());
     else if (event.key === 'Escape') (event.preventDefault(), event.stopPropagation(), close());
     else if (event.key === 'Tab') close(false);
   }
@@ -50,11 +50,11 @@
       data-testid="problem-button"
       onclick={() => (open ? close() : show())}
       onkeydown={(e) => (e.key === 'ArrowDown' && !open ? (e.preventDefault(), show()) : undefined)}
-    >{session.problemEntry.name} <span aria-hidden="true">▾</span></button>
+    >{session.brand.name} <span aria-hidden="true">▾</span></button>
   </h1>
   {#if open}
     <ul id="problem-list" role="menu" aria-label="Problem" class="menulist" data-testid="problem-list">
-      {#each problemEntries as entry, k (entry.id)}
+      {#each menuEntries as entry, k (entry.id)}
         <li role="none">
           <button
             role="menuitemradio"
