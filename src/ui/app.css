@@ -1237,3 +1237,45 @@ svg.ringlayer .nicheLabel { font-size:13px; font-weight:700; fill:#fff; stroke:r
 .projector .cgp-legend { font-size:18px; gap:12px; }
 .projector .cgp-genotype .cells { font-size:18px; }
 .projector .cgp-genotype.dense .cells { font-size:14px; }
+
+.cgp-behaviour { left:1248px; top:172px; width:648px; height:486px; }
+.cgp-behaviour .ph { height:44px; padding:0 16px; align-items:center; }
+.cgp-behaviour h2 { margin:0; font-size:22px; }
+.cgp-behaviour .r { font-size:18px; white-space:nowrap; }
+.cgp-behaviour .r b { font-size:22px; }
+.cgp-show { height:270px; padding:2px 10px 0; }
+.cgp-show svg { display:block; }
+.cgp-show .axis { stroke:var(--axis); stroke-width:1.5; }
+.cgp-show .gridline { stroke:var(--grid); stroke-width:1; }
+.cgp-show .tick { font-size:15px; fill:var(--ink2); }
+.cgp-show .target { fill:none; stroke:var(--ink2); stroke-width:3; stroke-dasharray:9 7; }
+.cgp-show .dot { fill:var(--ink2); }
+.cgp-show .program { fill:none; stroke:var(--s1); stroke-width:4; }
+.cgp-show .program.child { stroke:var(--flip); }
+.cgp-show .before { fill:none; stroke:var(--s1); stroke-width:2; opacity:.4; }
+.cgp-show .gap { stroke:var(--flip); stroke-width:2; opacity:.55; }
+.cgp-truth { border-collapse:collapse; margin:2px auto; font-variant-numeric:tabular-nums; }
+.cgp-truth th { font-size:15px; text-align:center; padding:1px 16px; }
+.cgp-truth td { font-size:19px; text-align:center; padding:0 16px; height:28px; line-height:28px; border-bottom:1px solid var(--grid); }
+.cgp-truth .sep { border-left:2px solid var(--axis); }
+.cgp-truth td.right { color:var(--ok-ink); font-weight:700; }
+.cgp-truth td.wrong { background:var(--flip-bg); color:var(--flip-ink); font-weight:800; }
+.cgp-codehead { display:flex; justify-content:space-between; align-items:baseline; padding:4px 16px 2px; font-size:18px; border-top:1px solid var(--hair); height:30px; white-space:nowrap; }
+.cgp-codehead span { color:var(--ink2); font-size:16px; }
+.cgp-code { height:134px; overflow:auto; padding:0 12px; }
+.cgp-code ol { margin:0; padding:0; list-style:none; columns:3; column-gap:12px; font:600 15px ui-monospace,"Cascadia Mono",Consolas,monospace; }
+.cgp-code li { white-space:nowrap; line-height:22px; break-inside:avoid; border-radius:4px; }
+.cgp-code li .m { display:inline-block; width:16px; text-align:center; font-weight:800; }
+.cgp-code li.added { background:var(--ok-bg); color:var(--ok-ink); }
+.cgp-code li.changed { background:var(--flip-bg); color:var(--flip-ink); }
+.cgp-code li.removed { color:var(--flip-ink); opacity:.8; }
+.cgp-code li.removed .t { text-decoration:line-through; }
+
+.projector .cgp-behaviour h2 { font-size:25px; }
+.projector .cgp-behaviour .r { font-size:20px; }
+.projector .cgp-show .tick { font-size:18px; }
+.projector .cgp-show .program { stroke-width:5.5; }
+.projector .cgp-show .target { stroke-width:4; }
+.projector .cgp-truth td { font-size:21px; }
+.projector .cgp-truth th { font-size:17px; }
+.projector .cgp-code ol { font-size:17px; }

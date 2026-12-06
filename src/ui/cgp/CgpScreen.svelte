@@ -1,4 +1,5 @@
 <script lang="ts">
+  import BehaviourPanel from './BehaviourPanel.svelte';
   import ProgramPanel from './ProgramPanel.svelte';
   import type { CgpSession } from './session.svelte';
   import { shownProgram } from './shown';
@@ -9,3 +10,4 @@
 </script>
 
 <ProgramPanel {session} {shown} />
+<BehaviourPanel {session} {shown} />
