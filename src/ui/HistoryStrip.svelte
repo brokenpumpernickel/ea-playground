@@ -82,7 +82,8 @@
       <rect x="0" y="14" width={Math.max(model.thumbX, 6)} height="12" rx="6" class="fill" />
       {#each model.stageTicks as x (x)}<line x1={x} x2={x} y1="14" y2="26" class="stage-tick" />{/each}
       {#each model.cellTicks as x (x)}<line x1={x} x2={x} y1="10" y2="32" class="cell-tick" />{/each}
-      {#each model.labels as label (label.generation)}
+      <!-- a label that would be cut at an end of the bar is left out; the title beside the bar gives the range -->
+      {#each model.labels.filter((l) => l.x >= 28 && l.x <= WIDTH - 36) as label (label.generation)}
         <text x={label.x} y="54" text-anchor="middle" class:current={label.current}>gen {label.generation}</text>
       {/each}
       <rect x={model.thumbX - 4} y="6" width="8" height="28" rx="3" class="thumb" data-thumb={model.thumbX} />

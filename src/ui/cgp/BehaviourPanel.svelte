@@ -51,8 +51,8 @@
         <path class="target" d={path(curve.points, (p) => p.target)} />
         {#each curve.points as p (p.x)}<circle class="dot" cx={X(p.x)} cy={Y(p.target)} r="3" />{/each}
         {#if shown.evaluated}<path class="program" class:child={isChild} d={path(curve.points, (p) => p.drawn.program!)} data-testid="curve-program" />{/if}
-        <text class="tick" x={left + 10} y="24">dashed: target{shown.evaluated ? ` · solid: ${isChild ? 'this child' : 'parent'}` : ' · this child: not evaluated yet'}{shown.base ? ' · faint: parent before' : ''}</text>
-        {#if curve.clipped}<text class="tick" x={left + 10} y="42">values beyond the frame are drawn at its edge</text>{/if}
+        <text class="tick note" x={left + 10} y="24">dashed: target{shown.evaluated ? ` · solid: ${isChild ? 'this child' : 'parent'}` : ' · this child: not evaluated yet'}{shown.base ? ' · faint: parent before' : ''}</text>
+        {#if curve.clipped}<text class="tick note" x={left + 10} y="42">values beyond the frame are drawn at its edge</text>{/if}
       </svg>
       <table class="sr-only">
         <caption>The curves at the {curve.points.length} points</caption>

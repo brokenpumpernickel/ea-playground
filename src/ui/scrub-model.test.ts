@@ -82,3 +82,17 @@ describe('scrub model', () => {
     expect(scrubModel(run, 1440).valueText).toBe('Generation 1, stage 6 Replacement, micro-step 1 of 1');
   });
 });
+
+describe('a long record', () => {
+  test('narrow cells are not ruled: stage ticks go first, then the generation ticks', () => {
+    const run = (cycles: number) => ({ lastCycle: cycles - 1, cursor: { cycle: 0, stage: 0, micro: 0 }, layout: () => [{ stage: 'a', micros: 1 }, { stage: 'b', micros: 1 }, { stage: 'c', micros: 1 }] });
+    const ticks = (cycles: number) => {
+      const model = scrubModel(run(cycles), 1440);
+      return [model.stageTicks.length, model.cellTicks.length];
+    };
+    expect(ticks(40)).toEqual([80, 41]); // 36 px a generation
+    expect(ticks(100)).toEqual([0, 101]); // 14 px
+    expect(ticks(400)).toEqual([0, 0]); // 3.6 px
+    expect(ticks(2001)).toEqual([0, 0]);
+  });
+});

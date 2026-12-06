@@ -1,6 +1,7 @@
 <script lang="ts">
   import BehaviourPanel from './BehaviourPanel.svelte';
   import ChildrenPanel from './ChildrenPanel.svelte';
+  import OverTimePanel from './OverTimePanel.svelte';
   import ProgramPanel from './ProgramPanel.svelte';
   import type { CgpSession } from './session.svelte';
   import { shownProgram } from './shown';
@@ -18,4 +19,5 @@
 
 <ProgramPanel {session} {shown} />
 <BehaviourPanel {session} {shown} />
+<OverTimePanel {session} />
 <ChildrenPanel {session} {shown} onpick={(child) => (picked = picked === child ? undefined : child)} />

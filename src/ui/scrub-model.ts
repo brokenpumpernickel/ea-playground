@@ -48,6 +48,9 @@ export interface ScrubModel {
 }
 
 const MIN_LABEL_SPACING = 78;
+/** Cells narrower than these lose their stage ticks, and then the ticks between generations. */
+const MIN_STAGE_CELL = 18;
+const MIN_TICK_CELL = 6;
 
 /** How an algorithm names generation 0 and its stages. */
 export interface HistoryWords {
@@ -83,7 +86,8 @@ export function scrubModel(run: HistoryRun, width: number, words: HistoryWords =
     labels: Array.from({ length: cells }, (_, g) => g)
       .filter((g) => g % labelStep === 0)
       .map((g) => ({ generation: g, x: (g + 0.5) * cellWidth, current: g === cursor.cycle })),
-    stageTicks: layouts.flatMap((stages, c) => Array.from({ length: stages.length - 1 }, (_, k) => c * cellWidth + ((k + 1) * cellWidth) / stages.length)),
-    cellTicks: Array.from({ length: cells + 1 }, (_, c) => c * cellWidth),
+    // a long record is not ruled finer than can be seen (and thousands of lines are slow to draw)
+    stageTicks: cellWidth < MIN_STAGE_CELL ? [] : layouts.flatMap((stages, c) => Array.from({ length: stages.length - 1 }, (_, k) => c * cellWidth + ((k + 1) * cellWidth) / stages.length)),
+    cellTicks: cellWidth < MIN_TICK_CELL ? [] : Array.from({ length: cells + 1 }, (_, c) => c * cellWidth),
   };
 }

@@ -1248,6 +1248,7 @@ svg.ringlayer .nicheLabel { font-size:13px; font-weight:700; fill:#fff; stroke:r
 .cgp-show .axis { stroke:var(--axis); stroke-width:1.5; }
 .cgp-show .gridline { stroke:var(--grid); stroke-width:1; }
 .cgp-show .tick { font-size:15px; fill:var(--ink2); }
+.cgp-show .note { paint-order:stroke; stroke:var(--surface); stroke-width:6px; stroke-linejoin:round; }
 .cgp-show .target { fill:none; stroke:var(--ink2); stroke-width:3; stroke-dasharray:9 7; }
 .cgp-show .dot { fill:var(--ink2); }
 .cgp-show .program { fill:none; stroke:var(--s1); stroke-width:4; }
@@ -1323,3 +1324,33 @@ svg.ringlayer .nicheLabel { font-size:13px; font-weight:700; fill:#fff; stroke:r
 .projector .cgp-children #narr { font-size:20px; }
 .projector .cgp-children #narr[data-long="1"] { font-size:17px; }
 .projector .cgp-children #narr[data-long="2"] { font-size:15px; }
+
+.cgp-overtime { left:24px; top:674px; width:1208px; height:328px; }
+.cgp-overtime .ph { height:40px; padding:0 16px; align-items:center; }
+.cgp-overtime h2 { margin:0; font-size:21px; white-space:nowrap; }
+.cgp-overtime .r { font-size:17px; white-space:nowrap; display:flex; align-items:center; gap:8px; }
+.cgp-overtime .key { display:inline-block; width:18px; height:10px; border-radius:2px; margin-left:6px; }
+.cgp-overtime .key.used { background:var(--s1); }
+.cgp-overtime .key.changed { background:var(--flip); }
+.cgp-film { display:flex; gap:8px; height:86px; padding:5px 10px 3px; overflow-x:auto; overflow-y:hidden; position:relative; }
+.cgp-film .frame { flex:none; display:flex; flex-direction:column; align-items:center; width:124px; height:70px; padding:1px 0 0; border:2px solid var(--axis); border-radius:8px; background:var(--surface); color:var(--ink); font:600 13px system-ui,"Segoe UI",sans-serif; cursor:pointer; overflow:hidden; }
+.cgp-film .frame.cur { border-color:var(--s1); border-width:4px; padding:0; }
+.cgp-timeline { padding:0 6px; cursor:pointer; touch-action:none; }
+.cgp-timeline:focus-visible { outline:3px solid var(--acc); outline-offset:-3px; }
+.cgp-timeline svg { display:block; }
+.cgp-timeline text { font-size:12px; fill:var(--ink2); }
+.cgp-timeline .axis { stroke:var(--axis); stroke-width:1.5; }
+.cgp-timeline .column { stroke:var(--axis); stroke-width:.7; }
+.cgp-timeline .error { fill:none; stroke:var(--s1); stroke-width:2.5; }
+.cgp-timeline circle { fill:var(--good); }
+.cgp-timeline .used { fill:var(--s1); }
+.cgp-timeline .changed { fill:var(--flip); }
+.cgp-timeline .changed.idle { opacity:.35; }
+.cgp-timeline .cursor { fill:var(--ink); }
+
+.projector .cgp-overtime h2 { font-size:23px; }
+.projector .cgp-overtime .r { font-size:19px; }
+.projector .cgp-film .frame { font-size:15px; }
+.projector .cgp-timeline text { font-size:15px; }
+.projector .cgp-timeline .error { stroke-width:4; }
+.projector .cgp-timeline .cursor { width:3px; }
