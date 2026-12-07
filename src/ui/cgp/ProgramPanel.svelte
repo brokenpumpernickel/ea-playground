@@ -34,7 +34,7 @@
     <span><i class="k idle"></i> not in use</span>
     <span><i class="k changed"></i> ✱ gene changed</span>
     <span><b class="plus" aria-hidden="true">＋</b> now in use</span>
-    <span><b class="minus" aria-hidden="true">−</b> dropped</span>
+    <span><i class="k dropped"></i> <b class="minus" aria-hidden="true">−</b> dropped</span>
     <span><i class="k newwire"></i> new wire</span>
     <span><i class="k oldwire"></i> removed wire</span>
   </div>

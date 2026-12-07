@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { cgpShape, nodesInUse, type CgpSetup } from '../../engine';
+import { cgpAlgorithm, cgpDefaultParams, cgpDefaultSeed, cgpDefaultSetup, cgpShape, nodeAt, nodesInUse, outputAddresses, type CgpSetup } from '../../engine';
+import { createRun } from '../../run';
 import { createFakeScheduler } from '../../run/fake-scheduler';
 import { genotypeModel } from './genotype-model';
 import { graphModel, nodeSentence } from './graph-model';
@@ -64,6 +65,39 @@ describe('the graph', () => {
     const child = [2, 0, 0, 0, 2, 1, 2]; // n3 = n2 + 1, and y = n2
     const into = graphModel(shape, child, genes).wires.filter((w) => w.into === 1);
     expect(into.map((w) => `${w.from}>${w.to}:${w.kind}`).sort()).toEqual(['0>n3:removed', '2>n3:removed']);
+  });
+
+  test('a node that joins as it is rewired shows no removed wire: the parent never used that connection', () => {
+    const parent = [2, 0, 0, 0, 2, 0, 2]; // y = n2; n3 = n2 + x is not in use
+    const child = [2, 0, 0, 0, 2, 1, 3]; // n3 = n2 + 1, and y = n3
+    const graph = graphModel(shape, child, parent);
+    expect(graph.nodes[1]).toMatchObject({ joined: true, changed: true });
+    expect(graph.wires.filter((w) => w.into === 1).map((w) => `${w.from}>${w.to}:${w.kind}`).sort()).toEqual(['1>n3:new', '2>n3:used']);
+  });
+
+  test('over many mutations, the removed wires are exactly the connections only the parent’s program had', () => {
+    const run = createRun(cgpAlgorithm, { setup: cgpDefaultSetup, params: cgpDefaultParams, seed: cgpDefaultSeed });
+    const full = cgpShape(cgpDefaultSetup);
+    /** Every connection of the program as "from>to.port". */
+    const connections = (genes: readonly number[]) => [
+      ...nodesInUse(full, genes).flatMap((used, node) => (used ? [`${nodeAt(full, genes, node).a}>n${node}.a`, `${nodeAt(full, genes, node).b}>n${node}.b`] : [])),
+      ...outputAddresses(full, genes).map((from, k) => `${from}>o${k}.out`),
+    ];
+    let removed = 0;
+    for (let g = 1; g <= 200; g++) {
+      run.forwardCycle();
+      const parent = run.snapshot(g - 1).state.parent.genes;
+      for (const event of run.events(g)) {
+        if (event.stage !== 'mutation') continue;
+        const had = connections(parent);
+        const has = new Set(connections(event.after));
+        const drawn = graphModel(full, event.after, parent).wires.filter((w) => w.kind === 'removed');
+        const keys = drawn.map((w) => `${w.from}>${w.into === null ? w.to : `n${w.into}`}.${w.key.split('.')[1]}`);
+        expect(keys.sort()).toEqual(had.filter((c) => !has.has(c)).sort());
+        removed += drawn.length;
+      }
+    }
+    expect(removed).toBeGreaterThan(100);
   });
 
   test('a new function alone marks the node changed', () => {

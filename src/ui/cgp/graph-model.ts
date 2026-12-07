@@ -138,9 +138,9 @@ export function graphModel(shape: CgpShape, genes: Chromosome, base: Chromosome 
       const isNew = old[port] !== now[port];
       if (node.used) wire(now[port], node, at, to, node.node, isNew ? 'new' : 'used', port);
       else if (options.unused) wire(now[port], node, at, to, node.node, isNew ? 'new' : 'idle', port);
-      // what was there before and is gone: a rewired connection, or all the wiring of a node that dropped out
-      if (isNew && (node.used || node.left)) wire(old[port], node, at, to, node.node, 'removed', port);
-      else if (!isNew && node.left) wire(now[port], node, at, to, node.node, 'removed', port);
+      // what the parent's program had and this one has not: a rewired connection, or all the wiring of a node that
+      // dropped out. A node the parent did not use had no connections in its program, so it loses none
+      if (usedBefore[node.node] && (isNew || node.left)) wire(old[port], node, at, to, node.node, 'removed', port);
     });
   }
   outputs.forEach((output, k) => {

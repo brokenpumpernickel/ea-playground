@@ -1187,11 +1187,19 @@ svg.ringlayer .nicheLabel { font-size:13px; font-weight:700; fill:#fff; stroke:r
 .cgp-graph .node.idle .fn, .cgp-graph .node.idle .addr { fill:var(--ink2); opacity:.6; }
 .cgp-graph .node.changed rect { fill:var(--flip-bg); stroke:var(--flip); stroke-width:4; }
 .cgp-graph .node.changed.idle rect { fill:var(--surface); stroke-width:2.5; stroke-dasharray:6 5; }
+/* dropped from the program: hatched, its name still plain, so the section that was lost can be seen at a glance */
+.cgp-graph .node.idle.left > rect { fill:url(#cgp-dropped); stroke:var(--ink2); stroke-width:3; stroke-dasharray:7 5; }
+.cgp-graph .node.idle.left.changed > rect { stroke:var(--flip); }
+.cgp-graph .node.idle.left .fn, .cgp-graph .node.idle.left .addr { opacity:1; fill:var(--ink); }
+.cgp-graph .node.idle.left.hi > rect { stroke:var(--s1); stroke-width:5; }
+.cgp-graph .hatch .ground { fill:var(--surface); }
+.cgp-graph .hatch .stripe { fill:var(--ink2); opacity:.28; }
+.cgp-graph .gone circle { fill:var(--flip-ink); }
+.cgp-graph .gone path { stroke:var(--surface); stroke-width:3.5; stroke-linecap:round; }
 .cgp-graph .node.hi rect { stroke:var(--s1); stroke-width:5; }
 .cgp-graph .star { fill:var(--flip-ink); font-size:20px; font-weight:800; text-anchor:middle; }
 .cgp-graph .mark { font-size:19px; font-weight:800; text-anchor:middle; }
 .cgp-graph .mark.plus { fill:var(--good); }
-.cgp-graph .mark.minus { fill:var(--flip-ink); }
 .cgp-graph .io rect { fill:var(--ink); }
 .cgp-graph .io text { fill:var(--surface); font-weight:800; font-size:22px; text-anchor:middle; dominant-baseline:central; }
 .cgp-graph .io.out rect { fill:var(--s1); }
@@ -1205,10 +1213,11 @@ svg.ringlayer .nicheLabel { font-size:13px; font-weight:700; fill:#fff; stroke:r
 .cgp-legend .k.used { background:var(--cgp-used); border:2px solid var(--ink); }
 .cgp-legend .k.idle { border:2px dashed var(--axis); }
 .cgp-legend .k.changed { background:var(--flip-bg); border:2px solid var(--flip); }
+.cgp-legend .k.dropped { border:2px dashed var(--ink2); background:repeating-linear-gradient(45deg, color-mix(in srgb, var(--ink2) 28%, transparent) 0 3px, transparent 3px 6px); }
 .cgp-legend .k.newwire { height:0; border-top:4px solid var(--flip); vertical-align:3px; }
 .cgp-legend .k.oldwire { height:0; border-top:3px dashed var(--flip); vertical-align:3px; }
 .cgp-legend .plus { color:var(--good); }
-.cgp-legend .minus { color:var(--flip-ink); }
+.cgp-legend .minus { display:inline-block; width:15px; height:15px; line-height:14px; border-radius:50%; background:var(--flip-ink); color:var(--surface); text-align:center; }
 
 .cgp-genotype { display:flex; flex-wrap:wrap; justify-content:center; align-content:center; gap:4px; height:100px; padding:0 6px; overflow:hidden; }
 .cgp-genotype .gg { display:flex; flex-direction:column; align-items:center; width:52px; padding:0; border:2px solid var(--ink2); border-radius:6px; background:var(--surface); color:var(--ink); font-family:inherit; line-height:1.15; cursor:default; }

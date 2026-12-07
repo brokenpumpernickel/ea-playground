@@ -58,3 +58,28 @@ test('unused wiring appears when asked for, and the text alternative lists every
   await expect(page.locator('.cgp-graph .wire')).toHaveCount(graphModel(shape, genes, null, { unused: true }).wires.length);
   await expect(page.getByRole('list', { name: 'The program, node by node' }).getByRole('listitem')).toHaveCount(shape.nodes + 1);
 });
+
+test('a node that drops out looks unlike the nodes that were never in use', async ({ page }) => {
+  const run = defaultRun(200);
+  const modelAt = (g: number) => graphModel(shape, run.snapshot(g).state.parent.genes, run.snapshot(g - 1).state.parent.genes);
+  // the first generation that drops a node without changing any of its own genes
+  let g = 1;
+  while (!modelAt(g).nodes.some((n) => n.left && !n.changed)) g++;
+  for (let k = 0; k < g; k++) await page.keyboard.press('g');
+  await expect(page.locator('#gen')).toContainText(`Generation ${g}`);
+
+  const dropped = modelAt(g).nodes.find((n) => n.left && !n.changed)!;
+  const never = modelAt(g).nodes.find((n) => !n.used && !n.left && !n.changed)!;
+  const look = (node: number) =>
+    page.locator(`.cgp-graph .node[data-node="${node}"]`).evaluate((el) => {
+      const rect = getComputedStyle(el.querySelector('rect')!);
+      return { fill: rect.fill, stroke: rect.stroke, label: getComputedStyle(el.querySelector('.fn')!).opacity };
+    });
+  const [gone, idle] = [await look(dropped.node), await look(never.node)];
+  expect(gone.fill).toContain('cgp-dropped');
+  expect(idle.fill).not.toContain('cgp-dropped');
+  expect(gone.stroke).not.toBe(idle.stroke);
+  expect([gone.label, idle.label]).toEqual(['1', '0.6']);
+  await expect(page.locator('#cgp-dropped')).toHaveCount(1);
+});
+
