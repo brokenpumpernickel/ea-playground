@@ -8,6 +8,9 @@ export const sig = (v: number): string => String(Number(v.toPrecision(3))).repla
 /** A fixed number of decimals, with a true minus sign and no "−0.00". */
 export const fixed = (v: number, decimals = 2): string => v.toFixed(decimals).replace(/^-(?=0\.?0*$)/, '').replace('-', '−');
 
+/** A probability: three significant figures, or "less than 0.001". */
+export const chanceText = (p: number): string => (p > 0 && p < 0.001 ? 'less than 0.001' : sig(p));
+
 export const temperatureText = (temperature: number | null): string => (temperature === null ? 'no temperature' : `T = ${sig(temperature)}`);
 
 export const ruleNames: Record<AnnealRule, string> = { metropolis: 'Metropolis', fixed: 'Fixed chance (paper)', greedy: 'Only better' };

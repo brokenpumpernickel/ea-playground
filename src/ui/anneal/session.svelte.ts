@@ -92,6 +92,11 @@ export function createAnnealSession(options: AnnealSessionOptions) {
     get screen(): AnnealShown {
       return screen();
     },
+    /** The parameters as set: waiting ones too. */
+    get parameters(): AnnealParams {
+      void core.session.version;
+      return run.parameters;
+    },
     get brand(): Brand {
       void core.session.version;
       return annealBrand(run.setup);
