@@ -17,7 +17,8 @@ export interface Draft {
 
 export const startDraft = (setup: SaurusSetup): Draft => ({ strokes: setup.drawing, fit: setup.fit, pen: { at: [50, 50], down: false } });
 
-const inside = (v: number) => Math.round(Math.min(saurusBounds.hi, Math.max(saurusBounds.lo, v)) * 10) / 10;
+/** Whole units, which is about four pixels on the picture: finer would only make a longer link. */
+const inside = (v: number) => Math.round(Math.min(saurusBounds.hi, Math.max(saurusBounds.lo, v))) + 0; // + 0: never −0
 const clamp = ([x, y]: XY): XY => [inside(x), inside(y)];
 const pointsIn = (draft: Draft) => draft.strokes.reduce((sum, stroke) => sum + stroke.length, 0);
 

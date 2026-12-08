@@ -3,7 +3,6 @@ import {
   annealDefaults,
   blockTemperature,
   replayBlock,
-  tspAnnealDefaultMap,
   type AnnealEvent,
   type AnnealParams,
   type AnnealRule,
@@ -19,16 +18,13 @@ import { startFor } from '../menu-start';
 import { createSessionCore, extend, type CoreOptions, type ResetRequest } from '../session-core.svelte';
 import type { AnnealSessionConfig } from '../session-start';
 import type { Brand } from '../shell';
+import { exampleSetups } from './examples';
+import { annealConfigOf, type AnnealLinkConfig } from './link';
 import { annealBrand, annealWords, count, phasesOf, startNameOf, temperatureText } from './words';
 
 export type AnnealRun = Run<AnnealSetup, AnnealParams, AnnealState, AnnealEvent>;
 
-/** What each example starts with. The menu opens the landscape: one walker is the easiest to follow. */
-export const exampleSetups: Record<AnnealSetup['problem'], AnnealSetup> = {
-  landscape: { problem: 'landscape', function: 'two-peaks' },
-  datasaurus: { problem: 'datasaurus', target: 'star', start: 'dino', fit: true, drawing: [] },
-  tsp: { problem: 'tsp', map: tspAnnealDefaultMap },
-};
+export { exampleSetups };
 export const annealDefaultSetup = exampleSetups.landscape;
 
 export interface AnnealSessionOptions extends CoreOptions {
@@ -107,6 +103,11 @@ export function createAnnealSession(options: AnnealSessionOptions) {
   return extend(core.session, {
     get screen(): AnnealShown {
       return screen();
+    },
+    /** What a share link carries: the run's setup, the parameters as set (waiting ones too) and the seed. */
+    get shareConfig(): AnnealLinkConfig {
+      void core.session.version;
+      return annealConfigOf(run.setup, run.parameters, run.seed);
     },
     /** The drawing there is to choose, if one has been made. */
     get drawing() {

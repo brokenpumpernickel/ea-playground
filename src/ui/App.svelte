@@ -10,6 +10,7 @@
   import ResetNotice from './ResetNotice.svelte';
   import { targetOf } from './problems';
   import { setupOf } from './run-config';
+  import AnnealDrawer from './anneal/AnnealDrawer.svelte';
   import AnnealScreen from './anneal/AnnealScreen.svelte';
   import { createAnnealSession, type AnnealSession } from './anneal/session.svelte';
   import CgpDrawer from './cgp/CgpDrawer.svelte';
@@ -59,7 +60,9 @@
   const first: SessionStart =
     startup.kind === 'cgp'
       ? { algorithm: 'cgp', config: startup.config }
-      : { algorithm: 'ga', config: startConfig && { setup: setupOf(startConfig), params: startConfig.params, seed: startConfig.seed, problem: startConfig.problem, options: startConfig.options } };
+      : startup.kind === 'anneal'
+        ? { algorithm: 'anneal', config: startup.config }
+        : { algorithm: 'ga', config: startConfig && { setup: setupOf(startConfig), params: startConfig.params, seed: startConfig.seed, problem: startConfig.problem, options: startConfig.options } };
   let active = $state.raw<Active>(build(first, reducedMotion));
   const ga = () => (active.kind === 'ga' ? active.session : undefined);
 
@@ -195,7 +198,7 @@
       <HistoryStrip {session} />
       {#if linkProblems}<LinkNotice problems={linkProblems} ondismiss={() => (linkProblems = undefined)} />{/if}
       {#if drawerOpen}
-        {#if active.kind === 'ga'}<Drawer session={active.session} onclose={closeDrawer} />{:else if active.kind === 'cgp'}<CgpDrawer session={active.session} onclose={closeDrawer} />{/if}
+        {#if active.kind === 'ga'}<Drawer session={active.session} onclose={closeDrawer} />{:else if active.kind === 'cgp'}<CgpDrawer session={active.session} onclose={closeDrawer} />{:else}<AnnealDrawer session={active.session} onclose={closeDrawer} />{/if}
       {/if}
       {#if session.pendingChange}<DiscardNotice {session} />{/if}
       {#if session.pendingReset}<ResetNotice {session} />{/if}

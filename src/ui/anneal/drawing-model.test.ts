@@ -18,12 +18,12 @@ describe('drawing by dragging', () => {
   });
 
   test('collects strokes, keeping a point each time the pointer has moved two units', () => {
-    const draft = drawn([[10, 10], [11, 10], [12.5, 10], [13, 11], [20, 10]], [[50, 50]]);
-    expect(draft.strokes).toEqual([[[10, 10], [12.5, 10], [20, 10]], [[50, 50]]]);
+    const draft = drawn([[10, 10], [11, 10], [12, 10], [13, 11], [20, 10]], [[50, 50]]);
+    expect(draft.strokes).toEqual([[[10, 10], [12, 10], [20, 10]], [[50, 50]]]);
   });
 
-  test('keeps points inside the square the points may move in, to a tenth', () => {
-    expect(drawn([[-50, 300], [33.3333, 66.6666]]).strokes).toEqual([[[-9, 109], [33.3, 66.7]]]);
+  test('keeps points inside the square the points may move in, to whole units', () => {
+    expect(drawn([[-50, 300], [33.3333, 66.6666], [-0.2, 0.4]]).strokes).toEqual([[[-9, 109], [33, 67], [0, 0]]]);
   });
 
   test('stops at the most points a link can carry', () => {
@@ -66,7 +66,7 @@ describe('what the drawing will be', () => {
     expect(view.target).not.toEqual(view.asDrawn);
     expect(drawingView({ ...drawn(square), fit: false }).target).toEqual(view.asDrawn);
     expect(view.usable).toBe(true);
-    expect(view.count).toBe('5 of 600 points.');
+    expect(view.count).toBe('5 of 400 points.');
   });
 
   test('has nothing to use before a line is drawn', () => {

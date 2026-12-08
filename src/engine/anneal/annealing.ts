@@ -45,7 +45,7 @@ export interface AnnealParams {
   readonly stop: { readonly generationLimit: number };
 }
 
-export const annealLimits = { movesPerBlock: 1000, blocks: 2000, warnMoves: 1_000_000, drawingPoints: 600 } as const;
+export const annealLimits = { movesPerBlock: 1000, blocks: 2000, warnMoves: 1_000_000, drawingPoints: 400, step: 100 } as const;
 
 /** Taken and better, equal or worse; refused by the rule; or passed by the rule and refused by the statistics. */
 export type MoveOutcome = 'better' | 'equal' | 'worse' | 'refused' | 'stats';
@@ -290,7 +290,8 @@ export function validateAnnealParams(params: AnnealParams): string[] {
   const problems: string[] = [];
   if (!wholeFrom1(params.movesPerBlock, annealLimits.movesPerBlock)) problems.push(`The moves per block must be a whole number from 1 to ${count(annealLimits.movesPerBlock)}.`);
   if (!wholeFrom1(params.stop.generationLimit, annealLimits.blocks)) problems.push(`The number of blocks must be a whole number from 1 to ${count(annealLimits.blocks)}.`);
-  if (!(params.step > 0 && Number.isFinite(params.step))) problems.push('The step size must be a number above 0.');
+  // a step much wider than the picture would seldom find a place inside it
+  if (!(params.step > 0 && params.step <= annealLimits.step)) problems.push(`The step size must be a number above 0 and at most ${annealLimits.step}.`);
   for (const [name, cooling] of [['Metropolis', params.cooling.metropolis], ['fixed chance', params.cooling.fixed]] as const) {
     const values = [cooling.start, cooling.end];
     if (!values.every((v) => Number.isFinite(v) && v >= 0)) problems.push(`${name}: the temperatures must be numbers of 0 or more.`);

@@ -2,7 +2,7 @@ import { createRun } from '../run';
 import { gaAlgorithm, weightSteps, type GaParams, type GaSetup, type Initialization, type StepName } from '../engine';
 import { draftOf, validate } from './drawer-model';
 import { exactKeys, isNumber, isObject, seedProblem, versionProblem, type Json } from './link-checks';
-import { cgpMenuEntry } from './menu';
+import { annealMenuEntry, cgpMenuEntry } from './menu';
 import { entryOf, problemIds, type ProblemOptions } from './problems';
 
 /**
@@ -169,7 +169,7 @@ export function decodeConfig(hash: string): Decoded {
   versionProblem(json, problemsFound);
   const entry = typeof json.problem === 'string' ? entryOf(json.problem) : undefined;
   if ('problem' in json && !entry) {
-    problemsFound.push(`Unknown problem ${typeof json.problem === 'string' ? `"${json.problem}"` : String(json.problem)}; this app knows ${list([...problemIds(), cgpMenuEntry.id])}.`);
+    problemsFound.push(`Unknown problem ${typeof json.problem === 'string' ? `"${json.problem}"` : String(json.problem)}; this app knows ${list([...problemIds(), cgpMenuEntry.id, annealMenuEntry.id])}.`);
   }
   if (entry) {
     if (entry.hasOptions && !('options' in json)) problemsFound.push(`"configuration" is missing "options", which ${entry.name} needs.`);
