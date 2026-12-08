@@ -1,3 +1,6 @@
 export * from './annealing';
 export * from './rules';
-export type { AnnealSolution, Comparison, Proposal, XY } from './walk';
+export * from './shapes';
+export { dinoLicence, dinoPoints } from './dino';
+export { plainCloud, saurusBounds } from './saurus-walk';
+export type { AnnealSolution, Comparison, Proposal, StatisticsCheck, XY } from './walk';

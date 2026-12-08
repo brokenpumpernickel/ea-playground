@@ -5,6 +5,8 @@ import type { TourMoveKind } from '../tour-move';
 import { tspInstance, type TspOptions } from '../tsp';
 import { landscapeWalker } from './landscape-walk';
 import { acceptanceChance, temperatureAt, type AnnealRule, type Cooling } from './rules';
+import { saurusWalker } from './saurus-walk';
+import type { ShapeId, Statistics } from './shapes';
 import { tourWalker } from './tour-walk';
 import type { AnnealSolution, Comparison, Proposal, Walker, XY } from './walk';
 
@@ -15,6 +17,17 @@ import type { AnnealSolution, Comparison, Proposal, Walker, XY } from './walk';
 
 /** What can only change by a reset: which example, and on what. */
 export type AnnealSetup =
+  | {
+      readonly problem: 'datasaurus';
+      /** One of the ready shapes, or the drawing. */
+      readonly target: ShapeId | 'drawing';
+      /** Where the points start: the dinosaur, or a shapeless cloud with the same statistics. */
+      readonly start: 'dino' | 'cloud';
+      /** Whether the drawing is moved and stretched to the statistics (ready shapes always are). */
+      readonly fit: boolean;
+      /** Strokes drawn by hand. */
+      readonly drawing: readonly (readonly XY[])[];
+    }
   | { readonly problem: 'landscape'; readonly function: LandscapeFunction }
   | { readonly problem: 'tsp'; readonly map: TspOptions };
 
@@ -24,7 +37,7 @@ export interface AnnealParams {
   /** A temperature means something different under each rule, so each keeps its own schedule. */
   readonly cooling: { readonly metropolis: Cooling; readonly fixed: Cooling };
   readonly movesPerBlock: number;
-  /** The standard deviation of a normal step (landscape). */
+  /** The standard deviation of a normal step (landscape, Datasaurus). */
   readonly step: number;
   /** The move of a tour (TSP). */
   readonly tourMove: TourMoveKind;
@@ -87,6 +100,16 @@ export interface JudgeEvent extends MoveEvent, Comparison {
   readonly passed: boolean;
 }
 
+export interface StatisticsEvent extends MoveEvent {
+  readonly phase: 'statistics';
+  /** False when the rule had already refused the move, so that there was nothing to check. */
+  readonly checked: boolean;
+  readonly before: Statistics;
+  readonly after: Statistics | null;
+  /** Which of the five would read differently; null when not checked. */
+  readonly changed: readonly boolean[] | null;
+}
+
 export interface ApplyEvent extends MoveEvent {
   readonly phase: 'apply';
   readonly outcome: MoveOutcome;
@@ -99,13 +122,14 @@ export type AnnealEvent =
   | { readonly stage: 'setup'; readonly micro: null; readonly solution: AnnealSolution; readonly value: number }
   | ProposeEvent
   | JudgeEvent
+  | StatisticsEvent
   | ApplyEvent;
 
 const walkers = new WeakMap<AnnealSetup, Walker>();
 export function walkerOf(setup: AnnealSetup): Walker {
   let walker = walkers.get(setup);
   if (!walker) {
-    walker = setup.problem === 'landscape' ? landscapeWalker(setup.function) : tourWalker(setup.map);
+    walker = setup.problem === 'landscape' ? landscapeWalker(setup.function) : setup.problem === 'tsp' ? tourWalker(setup.map) : saurusWalker(setup);
     walkers.set(setup, walker);
   }
   return walker;
@@ -141,14 +165,19 @@ function step(state: AnnealState, setup: AnnealSetup, params: AnnealParams, rng:
     const passed = p >= 1 || (u !== null && u < p);
     events.push({ stage, micro: 1, phase: 'judge', ...comparison, p, u, passed });
 
-    const outcome: MoveOutcome = !passed ? 'refused' : comparison.delta < 0 ? 'better' : comparison.delta > 0 ? 'worse' : 'equal';
+    // the statistics are a second hurdle, for moves the rule lets through
+    const check = walk.check && passed ? walk.check(proposal) : undefined;
+    if (walk.check) {
+      events.push({ stage, micro: 2, phase: 'statistics', checked: passed, before: walk.statistics!(), after: check?.after ?? null, changed: check?.changed ?? null });
+    }
+    const outcome: MoveOutcome = !passed ? 'refused' : check?.changed.some(Boolean) ? 'stats' : comparison.delta < 0 ? 'better' : comparison.delta > 0 ? 'worse' : 'equal';
     tally[outcome]++;
     if (isTaken(outcome)) {
       walk.apply(proposal);
       if (proposal.kind === 'place') visited.push(proposal.to);
       if (walk.cost < best.cost) best = { cost: walk.cost, value: walk.value, move: moves, solution: walk.solution() };
     }
-    events.push({ stage, micro: 2, phase: 'apply', outcome, value: walk.value, cost: walk.cost });
+    events.push({ stage, micro: walk.check ? 3 : 2, phase: 'apply', outcome, value: walk.value, cost: walk.cost });
   }
 
   const next: AnnealState = { block, solution: walk.solution(), cost: walk.cost, value: walk.value, best, moves, temperature, tally, visited };
@@ -166,7 +195,7 @@ export interface BlockSoFar {
   readonly tally: Tally;
   readonly visited: readonly XY[];
   /** The last move shown, as far as it has got. */
-  readonly last?: { readonly propose: ProposeEvent; readonly judge?: JudgeEvent; readonly apply?: ApplyEvent };
+  readonly last?: { readonly propose: ProposeEvent; readonly judge?: JudgeEvent; readonly statistics?: StatisticsEvent; readonly apply?: ApplyEvent };
 }
 
 export function replayBlock(setup: AnnealSetup, before: AnnealState, events: readonly AnnealEvent[]): BlockSoFar {
@@ -175,12 +204,13 @@ export function replayBlock(setup: AnnealSetup, before: AnnealState, events: rea
   const visited: XY[] = [];
   let best = before.best;
   let moves = before.moves;
-  let last: { propose: ProposeEvent; judge?: JudgeEvent; apply?: ApplyEvent } | undefined;
+  let last: { propose: ProposeEvent; judge?: JudgeEvent; statistics?: StatisticsEvent; apply?: ApplyEvent } | undefined;
 
   for (const event of events) {
     if (event.stage === 'setup' || !('phase' in event)) continue;
     if (event.phase === 'propose') last = { propose: event };
     else if (event.phase === 'judge') last!.judge = event;
+    else if (event.phase === 'statistics') last!.statistics = event;
     else {
       last!.apply = event;
       moves++;
@@ -209,6 +239,20 @@ const landscapeSettings: Record<string, { step: number; blocks: number; start: n
 };
 
 export function annealDefaults(setup: AnnealSetup): { params: AnnealParams; seed: number } {
+  if (setup.problem === 'datasaurus') {
+    return {
+      seed: 1,
+      params: {
+        // the paper's rule: the textbook one is the switch away
+        rule: 'fixed',
+        cooling: { metropolis: { curve: 'geometric', start: 2, end: 0.005 }, fixed: { curve: 'smooth', start: 0.4, end: 0.01 } },
+        movesPerBlock: 1000,
+        step: 0.1,
+        tourMove: 'inversion',
+        stop: { generationLimit: 300 },
+      },
+    };
+  }
   if (setup.problem === 'landscape') {
     const s = landscapeSettings[setup.function]!;
     return {
@@ -278,6 +322,16 @@ export const annealAlgorithm: Algorithm<AnnealSetup, AnnealParams, AnnealState, 
   setupDifferences(a, b) {
     if (a.problem !== b.problem) return ['problem'];
     if (a.problem === 'landscape') return a.function === (b as typeof a).function ? [] : ['function'];
+    if (a.problem === 'datasaurus') {
+      const other = b as typeof a;
+      const drawn = a.target === 'drawing' && other.target === 'drawing';
+      return [
+        ...(a.target === other.target ? [] : ['target']),
+        ...(drawn && JSON.stringify(a.drawing) !== JSON.stringify(other.drawing) ? ['drawing'] : []),
+        ...(drawn && a.fit !== other.fit ? ['fit'] : []),
+        ...(a.start === other.start ? [] : ['start']),
+      ];
+    }
     return mapKey(a.map) === mapKey((b as typeof a).map) ? [] : ['map'];
   },
 

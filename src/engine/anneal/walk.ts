@@ -1,5 +1,6 @@
 import type { Rng } from '../../run/rng';
 import type { TourMoveKind } from '../tour-move';
+import type { Statistics } from './shapes';
 
 /** What annealing needs to know about a problem: one solution, small changes to it, and what each change is worth. */
 
@@ -7,10 +8,12 @@ import type { TourMoveKind } from '../tour-move';
 export type XY = readonly [number, number];
 
 export type AnnealSolution =
+  | { readonly kind: 'points'; readonly points: readonly XY[] }
   | { readonly kind: 'place'; readonly at: XY }
   | { readonly kind: 'tour'; readonly tour: readonly number[] };
 
 export type Proposal =
+  | { readonly kind: 'point'; readonly index: number; readonly from: XY; readonly to: XY }
   | { readonly kind: 'place'; readonly from: XY; readonly to: XY }
   | { readonly kind: 'tour'; readonly move: TourMoveKind; readonly first: number; readonly second: number };
 
@@ -26,16 +29,25 @@ export interface MoveSettings {
   readonly tourMove: TourMoveKind;
 }
 
+/** The statistics a move would leave, and which of the five would read differently. */
+export interface StatisticsCheck {
+  readonly after: Statistics;
+  readonly changed: readonly boolean[];
+}
+
 /** A solution being changed, move by move. */
 export interface Walk {
   /** Lower is better, whatever the problem's direction. */
   readonly cost: number;
-  /** The solution's value as the screen writes it: f, a length. */
+  /** The solution's value as the screen writes it: f, a length, an average distance. */
   readonly value: number;
   /** A copy that later moves do not touch. */
   solution(): AnnealSolution;
   propose(settings: MoveSettings, rng: Rng): Proposal;
   compare(proposal: Proposal): Comparison;
+  /** Only where moves must keep statistics (the Datasaurus). */
+  statistics?(): Statistics;
+  check?(proposal: Proposal): StatisticsCheck;
   apply(proposal: Proposal): void;
 }
 
