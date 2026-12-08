@@ -1493,3 +1493,15 @@ svg.ringlayer .nicheLabel { font-size:13px; font-weight:700; fill:#fff; stroke:r
 .sa-walk .cross { fill:none; stroke:#ff9d5c; stroke-width:3; }
 .sa-walk .hidden { opacity:.45; stroke-dasharray:3 3; }
 .sa-walk text { font-size:13px; font-weight:700; fill:#fff; stroke:rgba(0,0,0,.8); stroke-width:3; paint-order:stroke; }
+.sa-tourmap .road { stroke:var(--ink2); stroke-width:2; stroke-linecap:round; }
+.sa-tourmap .road.goes { stroke:var(--flip); stroke-width:3.5; stroke-dasharray:8 6; }
+.sa-tourmap .road.comes { stroke:var(--flip); stroke-width:5; }
+.sa-tourmap .road.never { stroke:var(--flip); stroke-width:3; stroke-dasharray:1 7; }
+.sa-tourmap .bestroute { fill:none; stroke:var(--good); stroke-width:8; opacity:.35; stroke-linejoin:round; }
+.sa-tourmap .optimal { fill:none; stroke:var(--acc); stroke-width:6; opacity:.4; stroke-dasharray:14 6; stroke-linejoin:round; }
+.sa-tourmap .city { fill:var(--ink); }
+.sa-tourmap .sel { fill:none; stroke:var(--acc); stroke-width:3; }
+.sa-tourmap text { font-size:15px; font-weight:800; fill:var(--ink); stroke:var(--surface); stroke-width:4; paint-order:stroke; }
+.sa-check { display:flex; gap:7px; align-items:center; font-size:16px; color:var(--ink); }
+.projector .sa-tourmap .road { stroke-width:3; }
+.projector .sa-tourmap .road.comes { stroke-width:6.5; }

@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { saurusBounds, targetOf, tspInstance, type AnnealSolution } from '../../engine';
+  import { saurusBounds, targetOf, tspInstance, tspPlaces, type AnnealSolution } from '../../engine';
+  import { layoutCities } from '../route-map-model';
   import { colourAt } from '../landscape-grid';
   import type { AnnealSession } from './session.svelte';
   import { nearestBlock, timeView } from './time-model';
@@ -51,15 +52,7 @@
       : '',
   );
   /** The cities of the map as places in a picture, keeping the map's proportions. */
-  const cities = $derived.by(() => {
-    if (shown.setup.problem !== 'tsp') return [];
-    const { coordinates } = tspInstance(shown.setup.map);
-    const xs = coordinates.map((c) => c[0]);
-    const ys = coordinates.map((c) => c[1]);
-    const [x0, y0] = [Math.min(...xs), Math.min(...ys)];
-    const size = Math.max(Math.max(...xs) - x0, Math.max(...ys) - y0);
-    return coordinates.map(([x, y]) => [within(x, x0, x0 + size), SIDE - within(y, y0, y0 + size)] as const);
-  });
+  const cities = $derived(shown.setup.problem === 'tsp' ? layoutCities(tspPlaces(tspInstance(shown.setup.map)), { width: SIDE, height: SIDE }, 4).points : []);
   const route = (solution: AnnealSolution) => (solution.kind === 'tour' ? `${solution.tour.map((city, k) => `${k ? 'L' : 'M'}${cities[city]![0].toFixed(1)},${cities[city]![1].toFixed(1)}`).join('')}Z` : '');
   const bounds = $derived(shown.setup.problem === 'landscape' ? landscapeOf(shown.setup.function).bounds : { lo: 0, hi: 1 });
   /** The function as a small picture, painted once for each function. */

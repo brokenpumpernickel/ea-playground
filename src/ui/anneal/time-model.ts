@@ -1,5 +1,5 @@
 import { landscapeFunctionInfo, tspInstance, type AnnealParams, type AnnealSetup, type AnnealSolution, type AnnealState, type BlockSoFar } from '../../engine';
-import { count, fixed } from './words';
+import { count, fixed, lengthText } from './words';
 
 /** What the panel is drawn from: the recorded blocks and where the cursor stands. */
 export interface TimeInput {
@@ -37,7 +37,7 @@ export interface TimeView {
   readonly pictures: readonly { readonly block: number; readonly caption: string; readonly value: string; readonly current: boolean; readonly solution: AnnealSolution }[];
 }
 
-const valueText = (setup: AnnealSetup, value: number) => (setup.problem !== 'tsp' ? fixed(value, 3) : Number.isInteger(value) ? count(value) : fixed(value, 1));
+const valueText = (setup: AnnealSetup, value: number) => (setup.problem === 'tsp' ? lengthText(value) : fixed(value, 3));
 
 function labelOf(setup: AnnealSetup): string {
   if (setup.problem === 'datasaurus') return 'average distance to the shape · lower is better';

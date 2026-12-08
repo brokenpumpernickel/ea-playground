@@ -8,6 +8,8 @@ export const sig = (v: number): string => String(Number(v.toPrecision(3))).repla
 /** A fixed number of decimals, with a true minus sign and no "−0.00". */
 export const fixed = (v: number, decimals = 2): string => v.toFixed(decimals).replace(/^-(?=0\.?0*$)/, '').replace('-', '−');
 
+/** The length of a tour: a whole number where the map's rule makes it one, else one decimal. */
+export const lengthText = (length: number): string => (Number.isInteger(length) ? count(length) : fixed(length, 1));
 /** A probability: three significant figures, or "less than 0.001". */
 export const chanceText = (p: number): string => (p > 0 && p < 0.001 ? 'less than 0.001' : sig(p));
 

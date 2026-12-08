@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 export const url = pathToFileURL(resolve('dist/index.html')).href;
 
 /** Opens simulated annealing from the menu (which starts on the landscape) and chooses the example. */
-export const openAnneal = async (page: Page, example: 'datasaurus' | 'landscape' = 'datasaurus') => {
+export const openAnneal = async (page: Page, example: 'datasaurus' | 'landscape' | 'tsp' = 'datasaurus') => {
   await page.goto(url);
   await page.getByTestId('problem-button').click();
   await page.getByRole('menuitemradio', { name: /Simulated annealing/ }).click();
@@ -14,7 +14,7 @@ export const openAnneal = async (page: Page, example: 'datasaurus' | 'landscape'
   if (example !== 'landscape') {
     await page.getByTestId('sa-example').selectOption(example);
     await restart(page);
-    await expect(page.getByTestId('problem-chip')).toHaveText('Datasaurus');
+    await expect(page.getByTestId('problem-chip')).toHaveText(example === 'tsp' ? 'TSP' : 'Datasaurus');
   }
 };
 

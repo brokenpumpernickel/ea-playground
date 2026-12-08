@@ -10,6 +10,7 @@ import {
   type AnnealSetup,
   type AnnealState,
   type BlockSoFar,
+  type TourMoveKind,
 } from '../../engine';
 import { createRun, type Run } from '../../run';
 import { annealMenuEntry, menuName } from '../menu';
@@ -155,6 +156,10 @@ export function createAnnealSession(options: AnnealSessionOptions) {
 
     setRule(rule: AnnealRule) {
       core.session.changeParameters({ ...run.parameters, rule });
+    },
+
+    setTourMove(tourMove: TourMoveKind) {
+      core.session.changeParameters({ ...run.parameters, tourMove });
     },
 
     /**

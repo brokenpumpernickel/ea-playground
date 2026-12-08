@@ -110,6 +110,28 @@ describe('the three examples', () => {
   });
 });
 
+describe('the tour', () => {
+  test('changes the kind of move at the next block, and the map only by starting again', () => {
+    const { session } = anneal(true);
+    session.requestExample('tsp');
+    session.confirmReset();
+    expect(session.brand.chip).toBe('TSP');
+    expect(session.seed).toBe(3);
+    session.stepStage();
+    session.setTourMove('swap');
+    expect(session.pending).toEqual(['move']);
+    expect(session.screen.params.tourMove).toBe('inversion');
+    session.stepGeneration();
+    session.stepStage();
+    expect(session.screen.params.tourMove).toBe('swap');
+    const ulysses = { problem: 'tsp', map: { instance: 'ulysses16', n: 10, seed: 1 } } as const;
+    session.requestSetup(ulysses);
+    expect(session.resetNotice).toMatch(/^Changing the map restarts/);
+    session.confirmReset();
+    expect(session.parameters).toEqual({ ...annealDefaults(ulysses).params, rule: 'metropolis' });
+  });
+});
+
 describe('the annealing session', () => {
   test('names itself and what it shows', () => {
     const { session } = anneal();

@@ -17,6 +17,7 @@
 <label>Example
   <select data-testid="sa-example" value={problem} onchange={choose}>
     <option value="landscape">Landscape</option>
+    <option value="tsp">Tour (TSP)</option>
     <option value="datasaurus">Datasaurus</option>
   </select>
 </label>
