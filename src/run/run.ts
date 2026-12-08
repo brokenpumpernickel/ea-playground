@@ -106,6 +106,10 @@ export function createRun<Setup, Params, State, Event extends RunEvent>(
   const snapshots: Snapshot<State, Params>[] = [];
   const eventCache = new Map<number, readonly Event[]>();
   const layouts = new Map<number, readonly StageLayout[]>();
+  /** For each layout, the index of each of its stages by name. */
+  const indices = new WeakMap<readonly StageLayout[], ReadonlyMap<string, number>>();
+  /** The layout made last: a cycle shaped like it shares it, which matters when a cycle has a thousand stages. */
+  let latest: readonly StageLayout[] | undefined;
   let setup = init.setup;
   let seed = init.seed;
   let pending: Params | undefined;
@@ -155,21 +159,26 @@ export function createRun<Setup, Params, State, Event extends RunEvent>(
     const known = layouts.get(cycle);
     if (known) return known;
     const stages: { stage: string; micros: number }[] = [];
+    const byName = new Map<string, number>();
     for (const event of events(cycle)) {
-      let entry = stages.find((s) => s.stage === event.stage);
-      if (!entry) stages.push((entry = { stage: event.stage, micros: 0 }));
+      let index = byName.get(event.stage);
+      if (index === undefined) {
+        index = stages.push({ stage: event.stage, micros: 0 }) - 1;
+        byName.set(event.stage, index);
+      }
+      const entry = stages[index]!;
       entry.micros = Math.max(entry.micros, algorithm.microStepOf(event) ?? 0);
     }
-    layouts.set(cycle, stages);
-    return stages;
+    const alike = latest?.length === stages.length && latest.every((s, k) => s.stage === stages[k]!.stage && s.micros === stages[k]!.micros);
+    const made = alike ? latest! : stages;
+    if (!alike) indices.set(made, byName);
+    latest = made;
+    layouts.set(cycle, made);
+    return made;
   };
 
-  const positionsOf = (cycle: number): Position[] =>
-    layout(cycle).flatMap((s, stage) => Array.from({ length: s.micros + 1 }, (_, micro) => ({ cycle, stage, micro })));
-  const cycleEnd = (cycle: number): Position => positionsOf(cycle).at(-1)!;
-  const stageEnds = (cycle: number): Position[] => layout(cycle).map((s, stage) => ({ cycle, stage, micro: s.micros }));
-  const compare = (a: Position, b: Position) => a.cycle - b.cycle || a.stage - b.stage || a.micro - b.micro;
-  const same = (a: Position, b: Position) => compare(a, b) === 0;
+  const stageEnd = (cycle: number, stage: number): Position => ({ cycle, stage, micro: layout(cycle)[stage]!.micros });
+  const cycleEnd = (cycle: number): Position => stageEnd(cycle, layout(cycle).length - 1);
 
   /** Makes cycles until `cycle` exists. Pending parameters apply to the first cycle made. */
   const ensureCycle = (cycle: number) => {
@@ -212,9 +221,9 @@ export function createRun<Setup, Params, State, Event extends RunEvent>(
     view() {
       const stageLayout = layout(cursor.cycle)[cursor.stage]!;
       const all = events(cursor.cycle);
-      const stageOrder = layout(cursor.cycle).map((s) => s.stage);
+      const stageIndex = indices.get(layout(cursor.cycle))!;
       const visible = all.filter((event) => {
-        const index = stageOrder.indexOf(event.stage);
+        const index = stageIndex.get(event.stage)!;
         if (index < cursor.stage) return true;
         if (index > cursor.stage) return false;
         const micro = algorithm.microStepOf(event);
@@ -231,47 +240,46 @@ export function createRun<Setup, Params, State, Event extends RunEvent>(
       };
     },
     forwardMicro() {
-      const positions = positionsOf(cursor.cycle);
-      const index = positions.findIndex((p) => same(p, cursor));
-      if (index + 1 < positions.length) {
-        cursor = positions[index + 1]!;
-      } else {
-        ensureCycle(cursor.cycle + 1);
-        cursor = positionsOf(cursor.cycle + 1)[0]!;
+      const { cycle, stage, micro } = cursor;
+      const stages = layout(cycle);
+      if (micro < stages[stage]!.micros) cursor = { cycle, stage, micro: micro + 1 };
+      else if (stage + 1 < stages.length) cursor = { cycle, stage: stage + 1, micro: 0 };
+      else {
+        ensureCycle(cycle + 1);
+        layout(cycle + 1);
+        cursor = { cycle: cycle + 1, stage: 0, micro: 0 };
       }
       return true;
     },
     backMicro() {
-      const positions = positionsOf(cursor.cycle);
-      const index = positions.findIndex((p) => same(p, cursor));
-      if (index > 0) {
-        cursor = positions[index - 1]!;
-        return true;
-      }
-      if (cursor.cycle === 0) return false;
-      cursor = cycleEnd(cursor.cycle - 1);
+      const { cycle, stage, micro } = cursor;
+      if (micro > 0) cursor = { cycle, stage, micro: micro - 1 };
+      else if (stage > 0) cursor = stageEnd(cycle, stage - 1);
+      else if (cycle > 0) cursor = cycleEnd(cycle - 1);
+      else return false;
       return true;
     },
     forwardStage() {
-      const next = stageEnds(cursor.cycle).find((p) => compare(p, cursor) > 0);
-      if (next) {
-        cursor = next;
-      } else {
-        ensureCycle(cursor.cycle + 1);
-        cursor = stageEnds(cursor.cycle + 1)[0]!;
+      const { cycle, stage, micro } = cursor;
+      const stages = layout(cycle);
+      if (micro < stages[stage]!.micros) cursor = stageEnd(cycle, stage);
+      else if (stage + 1 < stages.length) cursor = stageEnd(cycle, stage + 1);
+      else {
+        ensureCycle(cycle + 1);
+        cursor = stageEnd(cycle + 1, 0);
       }
       return true;
     },
     backStage() {
-      const earlier = stageEnds(cursor.cycle).filter((p) => compare(p, cursor) < 0);
-      const target = earlier.at(-1) ?? (cursor.cycle > 0 ? stageEnds(cursor.cycle - 1).at(-1) : undefined);
-      if (!target) return false;
-      cursor = target;
+      const { cycle, stage } = cursor;
+      if (stage > 0) cursor = stageEnd(cycle, stage - 1);
+      else if (cycle > 0) cursor = cycleEnd(cycle - 1);
+      else return false;
       return true;
     },
     forwardCycle() {
       const end = cycleEnd(cursor.cycle);
-      if (!same(cursor, end)) {
+      if (cursor.stage !== end.stage || cursor.micro !== end.micro) {
         cursor = end;
         return true;
       }

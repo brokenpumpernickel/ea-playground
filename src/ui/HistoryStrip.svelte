@@ -54,7 +54,7 @@
 <footer class="history">
   <div class="title">
     <b>Run history</b>
-    <span class="muted">recorded gens 0–{model.lastCycle}</span>
+    <span class="muted">recorded {session.words.short}s 0–{model.lastCycle}</span>
   </div>
 
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
@@ -62,12 +62,12 @@
     class="scrub"
     role="slider"
     tabindex="0"
-    aria-label="Run history: drag or use the arrow keys to move through recorded generations, stages and micro-steps"
+    aria-label={`Run history: drag or use the arrow keys to move through ${session.words.history}`}
     aria-orientation="horizontal"
     aria-valuemin={0}
     aria-valuemax={model.lastCycle}
     aria-valuenow={model.current}
-    aria-valuetext={model.valueText}
+    aria-valuetext={session.positionText ?? model.valueText}
     data-testid="scrub"
     data-cycle={model.current}
     data-live={live}
@@ -84,7 +84,7 @@
       {#each model.cellTicks as x (x)}<line x1={x} x2={x} y1="10" y2="32" class="cell-tick" />{/each}
       <!-- a label that would be cut at an end of the bar is left out; the title beside the bar gives the range -->
       {#each model.labels.filter((l) => l.x >= 28 && l.x <= WIDTH - 36) as label (label.generation)}
-        <text x={label.x} y="54" text-anchor="middle" class:current={label.current}>gen {label.generation}</text>
+        <text x={label.x} y="54" text-anchor="middle" class:current={label.current}>{session.words.short} {label.generation}</text>
       {/each}
       <rect x={model.thumbX - 4} y="6" width="8" height="28" rx="3" class="thumb" data-thumb={model.thumbX} />
     </svg>

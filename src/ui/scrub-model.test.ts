@@ -103,4 +103,13 @@ describe('a long record', () => {
     expect(ticks(400)).toEqual([0, 0]); // 3.6 px
     expect(ticks(2001)).toEqual([0, 0]);
   });
+
+  test('stages finer than can be seen are not ruled, however wide the cell', () => {
+    const stages = Array.from({ length: 1000 }, (_, k) => ({ stage: `m${k + 1}`, micros: 2 }));
+    const run = { lastCycle: 1, cursor: { cycle: 1, stage: 500, micro: 0 }, layout: (c: number) => (c === 0 ? [{ stage: 'setup', micros: 0 }] : stages) };
+    const model = scrubModel(run, 1440);
+    expect(model.stageTicks).toEqual([]);
+    expect(model.cellTicks).toHaveLength(3);
+    expect(model.thumbX).toBe(1080);
+  });
 });

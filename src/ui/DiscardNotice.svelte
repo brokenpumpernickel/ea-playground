@@ -5,7 +5,7 @@
   let { session }: { session: ShellSession } = $props();
 </script>
 
-<ConfirmDialog title="Discard later generations?" confirmLabel="Discard and apply" onconfirm={() => session.confirmChange()} oncancel={() => session.cancelChange()}>
+<ConfirmDialog title={`Discard later ${session.words.cycles}?`} confirmLabel="Discard and apply" onconfirm={() => session.confirmChange()} oncancel={() => session.cancelChange()}>
   <p data-testid="discard-notice">{session.discardNotice}</p>
-  <p class="muted">The generations stay as they are until you confirm. Cancel leaves the run and its current settings exactly as they are.</p>
+  <p class="muted">The {session.words.cycles} stay as they are until you confirm. Cancel leaves the run and its current settings exactly as they are.</p>
 </ConfirmDialog>

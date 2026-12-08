@@ -1,13 +1,13 @@
 <script lang="ts">
   import ProblemMenu from './ProblemMenu.svelte';
-  import type { ShellSession } from './shell';
+  import { capitalised, type ShellSession } from './shell';
 
   let { session }: { session: ShellSession } = $props();
 
   const view = $derived(session.view);
   const cycle = $derived(view.position.cycle);
   const complete = $derived(session.atCycleEnd);
-  const current = $derived(session.stages.findIndex(([name]) => name === view.stage));
+  const current = $derived(session.ribbonAt ?? session.stages.findIndex(([name]) => name === view.stage));
   const limit = $derived(session.run.parameters.stop.generationLimit);
 
   const stateOf = (k: number): 'done' | 'cur' | 'future' => {
@@ -27,6 +27,7 @@
   );
   /** The line under the title; one that is long wraps to two smaller lines inside the brand box. */
   const brand = $derived(session.brand);
+  const heading = $derived(session.heading ?? { title: `${capitalised(session.words.cycle)} ${cycle}`, detail: progress });
 </script>
 
 <div id="top">
@@ -38,7 +39,7 @@
     </div>
   </div>
 
-  <ol id="ribbon" data-testid="ribbon" aria-label="Stages of a generation" style="list-style:none;margin:0">
+  <ol id="ribbon" data-testid="ribbon" aria-label={session.words.ribbon} style="list-style:none;margin:0">
     {#each session.stages as [, label], k (label)}
       {@const state = stateOf(k)}
       <li class="stage" class:done={state === 'done'} class:cur={state === 'cur'} aria-current={state === 'cur' ? 'step' : undefined}>
@@ -48,7 +49,7 @@
   </ol>
 
   <div id="gen">
-    <div class="g">Generation {cycle}</div>
-    <div class="l">{progress}</div>
+    <div class="g">{heading.title}</div>
+    <div class="l">{heading.detail}</div>
   </div>
 </div>

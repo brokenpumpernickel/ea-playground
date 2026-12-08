@@ -18,7 +18,48 @@ export interface Brand {
   readonly chip?: string;
 }
 
+/** What the shared parts of the screen call a cycle, a stage and a micro-step. */
+export interface ShellWords {
+  readonly cycle: string;
+  readonly cycles: string;
+  /** The cycle's name on the history bar: "gen 12". */
+  readonly short: string;
+  /** The three step buttons. */
+  readonly microButton: string;
+  readonly stageButton: string;
+  readonly cycleButton: string;
+  readonly stage: string;
+  /** What the ribbon at the top lists. */
+  readonly ribbon: string;
+  /** What the history bar moves through. */
+  readonly history: string;
+  /** The name of the stop criterion `generation-limit`. */
+  readonly limit: string;
+}
+
+export const generationWords: ShellWords = {
+  cycle: 'generation',
+  cycles: 'generations',
+  short: 'gen',
+  microButton: 'Micro-step',
+  stageButton: 'Stage',
+  cycleButton: 'Generation',
+  stage: 'stage',
+  ribbon: 'Stages of a generation',
+  history: 'recorded generations, stages and micro-steps',
+  limit: 'generation limit',
+};
+
+export const capitalised = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
+
 export interface ShellSession {
+  readonly words: ShellWords;
+  /** The heading at the top right, where "Generation N" and its progress would not do. */
+  readonly heading?: { readonly title: string; readonly detail: string };
+  /** The ribbon entry the cursor is in, where it is not the stage's name. */
+  readonly ribbonAt?: number;
+  /** How the history bar reads the cursor's position aloud, where the default would not do. */
+  readonly positionText?: string;
   readonly version: number;
   readonly run: HistoryRun & { readonly parameters: { readonly stop: { readonly generationLimit: number } } };
   readonly playback: { readonly tiers: readonly Tier[] };

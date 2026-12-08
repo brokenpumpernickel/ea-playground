@@ -8,7 +8,8 @@ import type { HistoryRun } from './shell';
  */
 type Layouts = readonly (readonly StageLayout[])[];
 
-export const layoutsOf = (run: HistoryRun): StageLayout[][] => Array.from({ length: run.lastCycle + 1 }, (_, c) => [...run.layout(c)]);
+/** The run's own layouts, not copies: a record can hold hundreds of cycles of a thousand stages each. */
+export const layoutsOf = (run: HistoryRun): (readonly StageLayout[])[] => Array.from({ length: run.lastCycle + 1 }, (_, c) => run.layout(c));
 
 export function xOfPosition(layouts: Layouts, width: number, position: Position): number {
   const cell = width / layouts.length;
@@ -53,6 +54,8 @@ const spacingFor = (lastCycle: number) => Math.max(MIN_LABEL_SPACING, `gen ${las
 /** Cells narrower than these lose their stage ticks, and then the ticks between generations. */
 const MIN_STAGE_CELL = 18;
 const MIN_TICK_CELL = 6;
+/** And stages closer together than this are not ruled, however wide their cell. */
+const MIN_STAGE_SPACING = 2.5;
 
 /** How an algorithm names generation 0 and its stages. */
 export interface HistoryWords {
@@ -89,7 +92,10 @@ export function scrubModel(run: HistoryRun, width: number, words: HistoryWords =
       .filter((g) => g % labelStep === 0)
       .map((g) => ({ generation: g, x: (g + 0.5) * cellWidth, current: g === cursor.cycle })),
     // a long record is not ruled finer than can be seen (and thousands of lines are slow to draw)
-    stageTicks: cellWidth < MIN_STAGE_CELL ? [] : layouts.flatMap((stages, c) => Array.from({ length: stages.length - 1 }, (_, k) => c * cellWidth + ((k + 1) * cellWidth) / stages.length)),
+    stageTicks:
+      cellWidth < MIN_STAGE_CELL
+        ? []
+        : layouts.flatMap((stages, c) => (cellWidth / stages.length < MIN_STAGE_SPACING ? [] : Array.from({ length: stages.length - 1 }, (_, k) => c * cellWidth + ((k + 1) * cellWidth) / stages.length))),
     cellTicks: cellWidth < MIN_TICK_CELL ? [] : Array.from({ length: cells + 1 }, (_, c) => c * cellWidth),
   };
 }

@@ -1,6 +1,7 @@
 import { createPlayback, type AnimationFlags, type Playback, type PlaybackStatus, type Position, type Run, type RunEvent, type Scheduler, type Tier, type View } from '../run';
 import { atCycleEnd } from './population';
 import type { SessionStart } from './session-start';
+import { capitalised, generationWords, type ShellWords } from './shell';
 
 /**
  * The part of a session that knows only the shared run layer (ADR 0008): the cursor, playback, the history and the
@@ -39,6 +40,8 @@ export interface ResetRequest<Setup, Params> {
 }
 
 export interface CoreHooks<Request> {
+  /** What the algorithm calls a cycle and its parts, if not "generation". */
+  words?(): ShellWords;
   /** The notice's first sentence: what the request does, ending "restarts the run from generation 0." */
   resetSentence(request: Request): string;
   /** The algorithm's own bookkeeping for a confirmed request, before the run is reset. */
@@ -49,7 +52,8 @@ export interface CoreHooks<Request> {
 
 const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0]!;
 
-const generationRange = (cycles: readonly number[]) => (cycles.length === 1 ? `Generation ${cycles[0]} will` : `Generations ${cycles[0]}–${cycles[cycles.length - 1]} will`);
+const cycleRange = (words: ShellWords, cycles: readonly number[]) =>
+  cycles.length === 1 ? `${capitalised(words.cycle)} ${cycles[0]} will` : `${capitalised(words.cycles)} ${cycles[0]}–${cycles[cycles.length - 1]} will`;
 
 /** Adds the getters and methods of `more` to `base` without reading them. */
 export function extend<A extends object, B extends object>(base: A, more: B): A & B {
@@ -77,6 +81,8 @@ export function createSessionCore<Setup, Params, State, Event extends RunEvent, 
     version++;
   };
   playback.subscribe(bump);
+
+  const words = () => hooks.words?.() ?? generationWords;
 
   /** A manual action stops playback first, then changes the run, then tells the screen. */
   const act = (change: () => void) => {
@@ -108,6 +114,10 @@ export function createSessionCore<Setup, Params, State, Event extends RunEvent, 
   const session = {
     run,
     playback,
+    get words(): ShellWords {
+      void version;
+      return words();
+    },
 
     /** Changes whenever anything on screen may have changed. */
     get version() {
@@ -155,7 +165,7 @@ export function createSessionCore<Setup, Params, State, Event extends RunEvent, 
       return change;
     },
     get discardNotice(): string | undefined {
-      return change && `${generationRange(change.discarded)} be discarded. The run continues from generation ${change.from} with the new settings.`;
+      return change && `${cycleRange(words(), change.discarded)} be discarded. The run continues from ${words().cycle} ${change.from} with the new settings.`;
     },
     get pendingReset(): Request | undefined {
       return reset;
@@ -164,7 +174,7 @@ export function createSessionCore<Setup, Params, State, Event extends RunEvent, 
       if (!reset) return undefined;
       const what = hooks.resetSentence(reset);
       const n = run.lastCycle;
-      const lost = n === 0 ? `${what} Nothing recorded will be lost.` : `${what.slice(0, -1)} and discards the ${n} recorded ${n === 1 ? 'generation' : 'generations'} (${n === 1 ? '1' : `1–${n}`}).`;
+      const lost = n === 0 ? `${what} Nothing recorded will be lost.` : `${what.slice(0, -1)} and discards the ${n} recorded ${n === 1 ? words().cycle : words().cycles} (${n === 1 ? '1' : `1–${n}`}).`;
       return reset.notes && reset.notes.length > 0 ? `${lost} ${reset.notes.join(' ')}` : lost;
     },
     get epoch(): number {

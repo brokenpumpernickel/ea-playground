@@ -12,12 +12,13 @@
     toggleProjector,
   }: { session: ShellSession; theme: 'light' | 'dark'; toggleTheme: () => void; drawerOpen: boolean; toggleDrawer: () => void; projector: boolean; toggleProjector: () => void } = $props();
 
-  const stopNames: Record<string, string> = {
-    'generation-limit': 'generation limit',
+  const words = $derived(session.words);
+  const stopNames: Record<string, string> = $derived({
+    'generation-limit': words.limit,
     'target-reached': 'target fitness reached',
     stagnation: 'no improvement for a while',
     solved: 'solved',
-  };
+  });
 
   const status = $derived(session.status);
   const message = $derived.by(() => {
@@ -29,12 +30,12 @@
 </script>
 
 <div id="transport">
-  <button class="btn quiet" onclick={() => session.reset()} aria-label="Reset" title="Reset: start again from generation 0 with the same seed"><span aria-hidden="true">↺</span></button>
+  <button class="btn quiet" onclick={() => session.reset()} aria-label="Reset" title={`Reset: start again from ${words.cycle} 0 with the same seed`}><span aria-hidden="true">↺</span></button>
   <button class="btn quiet" onclick={() => session.backMicro()} aria-keyshortcuts="ArrowLeft"><span aria-hidden="true">◂</span> Back <kbd aria-hidden="true">{shortcutLabels.microBack}</kbd></button>
-  <button class="btn primary" onclick={() => session.stepMicro()} aria-keyshortcuts="ArrowRight">Micro-step <span aria-hidden="true">▸</span> <kbd aria-hidden="true">{shortcutLabels.microForward}</kbd></button>
-  <button class="btn quiet" onclick={() => session.backStage()} aria-label="Previous stage" aria-keyshortcuts="Shift+ArrowLeft" title={`Back to the end of the previous stage (${shortcutLabels.stageBack})`}><span aria-hidden="true">◂◂</span></button>
-  <button class="btn" onclick={() => session.stepStage()} aria-keyshortcuts="Shift+ArrowRight">Stage <span aria-hidden="true">▸▸</span> <kbd aria-hidden="true">{shortcutLabels.stageForward}</kbd></button>
-  <button class="btn" onclick={() => session.stepGeneration()} aria-keyshortcuts="G">Generation <span aria-hidden="true">⏭</span> <kbd aria-hidden="true">{shortcutLabels.generation}</kbd></button>
+  <button class="btn primary" onclick={() => session.stepMicro()} aria-keyshortcuts="ArrowRight">{words.microButton} <span aria-hidden="true">▸</span> <kbd aria-hidden="true">{shortcutLabels.microForward}</kbd></button>
+  <button class="btn quiet" onclick={() => session.backStage()} aria-label={`Previous ${words.stage}`} aria-keyshortcuts="Shift+ArrowLeft" title={`Back to the end of the previous ${words.stage} (${shortcutLabels.stageBack})`}><span aria-hidden="true">◂◂</span></button>
+  <button class="btn" onclick={() => session.stepStage()} aria-keyshortcuts="Shift+ArrowRight">{words.stageButton} <span aria-hidden="true">▸▸</span> <kbd aria-hidden="true">{shortcutLabels.stageForward}</kbd></button>
+  <button class="btn" onclick={() => session.stepGeneration()} aria-keyshortcuts="G">{words.cycleButton} <span aria-hidden="true">⏭</span> <kbd aria-hidden="true">{shortcutLabels.generation}</kbd></button>
   <span class="vsep"></span>
   <button class="btn" onclick={() => session.toggle()} aria-keyshortcuts="Space">
     {#if status.playing}<span aria-hidden="true">⏸</span> Pause{:else}<span aria-hidden="true">▶</span> Run{/if} <kbd aria-hidden="true">{shortcutLabels.toggle}</kbd>
