@@ -9,12 +9,13 @@ const reference = (blocks: number) => {
   for (let k = 0; k < blocks; k++) run.forwardCycle();
   return run;
 };
-/** The points on screen, back in data units (the picture covers −9 to 109 each way). */
+/** The points on screen, back in data units (the picture covers −9 to 109 each way, wider than it is tall). */
 const shown = async (page: Page): Promise<XY[]> =>
   page.locator('[data-testid=sa-plot] circle.pt').evaluateAll((circles) =>
     circles.map((c) => {
-      const size = Number(c.closest('svg')!.getAttribute('width'));
-      return [(Number(c.getAttribute('cx')) / size) * 118 - 9, ((size - Number(c.getAttribute('cy'))) / size) * 118 - 9] as const;
+      const svg = c.closest('svg')!;
+      const [width, height] = [Number(svg.getAttribute('width')), Number(svg.getAttribute('height'))];
+      return [(Number(c.getAttribute('cx')) / width) * 118 - 9, ((height - Number(c.getAttribute('cy'))) / height) * 118 - 9] as const;
     }),
   );
 
@@ -34,6 +35,36 @@ test('opens on the dinosaur with its statistics, and names its steps', async ({ 
   await expect(page.getByTestId('sa-selected')).toHaveCount(0);
   await page.getByText('Dinosaur: Alberto Cairo').click();
   await expect(page.getByText(/MIT License\. Copyright \(c\) 2022 datasauRus authors/)).toBeVisible();
+});
+
+test('a circle looks round and a star regular, large and in the small pictures', async ({ page }) => {
+  const proportion = (selector: string) =>
+    page.locator(selector).first().evaluate((path: SVGPathElement) => {
+      const box = path.getBBox();
+      return box.width / box.height;
+    });
+  for (const [target, wanted] of [['star', 1.05], ['circle', 1]] as const) {
+    if (target !== 'star') {
+      await page.getByTestId('sa-target').selectOption(target);
+      await restart(page);
+    }
+    expect(await proportion('[data-testid=sa-shape]')).toBeCloseTo(wanted, 1);
+    expect(await proportion('[data-testid=sa-picture] path.shape')).toBeCloseTo(wanted, 1);
+  }
+});
+
+test('a statistic the move would change says so on one line, and the cards stay put', async ({ page }) => {
+  const tops = () => page.getByTestId('sa-stat').evaluateAll((cards) => cards.map((card) => card.getBoundingClientRect().top));
+  await page.getByRole('button', { name: /Projector/ }).click();
+  const projector = await tops();
+  const hit = page.locator('[data-testid=sa-stat].hit');
+  for (let k = 0; k < 200 && !(await hit.count()); k++) await page.keyboard.press('Shift+ArrowRight');
+  await expect(hit.first().locator('.n')).toHaveText(/ would change$/);
+  for (const label of await hit.locator('.n').all()) {
+    expect(await label.evaluate((el) => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).fontSize))).toBeLessThan(2);
+    expect(await label.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+  }
+  (await tops()).forEach((top, k) => expect(Math.abs(top - projector[k]!)).toBeLessThan(3));
 });
 
 test('step, move and block drive the run, and the points are where the engine has them', async ({ page }) => {

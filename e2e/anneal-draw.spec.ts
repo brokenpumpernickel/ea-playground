@@ -4,8 +4,8 @@ import { openAnneal, restart } from './anneal-support';
 /** A place in the data, as a place on the screen. The picture has a border one wide and covers -9 to 109. */
 const screenOf = async (page: Page, [x, y]: readonly [number, number]) => {
   const box = (await page.getByTestId('sa-plot').boundingBox())!;
-  const scale = box.width / 510;
-  return [box.x + (1 + ((x + 9) / 118) * 508) * scale, box.y + (1 + 508 - ((y + 9) / 118) * 508) * scale] as const;
+  const scale = box.width / 642;
+  return [box.x + (1 + ((x + 9) / 118) * 640) * scale, box.y + (1 + 398 - ((y + 9) / 118) * 398) * scale] as const;
 };
 const stroke = async (page: Page, points: readonly (readonly [number, number])[]) => {
   await page.mouse.move(...(await screenOf(page, points[0]!)));
@@ -37,11 +37,12 @@ test('draws with the mouse, where the pointer is', async ({ page }) => {
   await expect(use(page)).toBeEnabled();
   const drawn = pieces(await d(page, 'sa-asdrawn'));
   expect(drawn.length).toBeGreaterThan(5);
-  const px = (v: number) => ((v + 9) / 118) * 508;
+  const px = (v: number) => ((v + 9) / 118) * 640;
+  const py = (v: number) => 398 - ((v + 9) / 118) * 398;
   expect(drawn[0]![0]).toBeCloseTo(px(10), -0.5);
-  expect(drawn[0]![1]).toBeCloseTo(508 - px(30), -0.5);
+  expect(drawn[0]![1]).toBeCloseTo(py(30), -0.5);
   expect(drawn.at(-1)![2]).toBeGreaterThan(px(87));
-  expect(drawn.at(-1)![3]).toBeLessThan(508 - px(68));
+  expect(drawn.at(-1)![3]).toBeLessThan(py(68));
   // moving without the button pressed draws nothing more
   await page.mouse.move(...(await screenOf(page, [20, 90])), { steps: 4 });
   expect(pieces(await d(page, 'sa-asdrawn'))).toHaveLength(drawn.length);
@@ -170,4 +171,6 @@ test('fits the panel with every warning at projector size', async ({ page }) => 
   }
   const notes = await page.getByTestId('sa-drawnotes').evaluate((el) => [el.scrollHeight, el.clientHeight]);
   expect(notes[0]).toBeLessThanOrEqual(notes[1]!);
+  const last = (await page.getByTestId('sa-drawnotes').locator('p').last().boundingBox())!;
+  expect(last.y + last.height).toBeLessThanOrEqual(panel.y + panel.height - 2);
 });

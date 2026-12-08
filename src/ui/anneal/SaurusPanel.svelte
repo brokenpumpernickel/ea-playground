@@ -1,17 +1,14 @@
 <script lang="ts">
-  import { dinoLicence, saurusBounds, shapeIds, shapeName, type Segment, type XY } from '../../engine';
+  import { dinoLicence, shapeIds, shapeName, type Segment, type XY } from '../../engine';
   import { addPoint, clearStrokes, drawingView, movePen, startDraft, startStroke, togglePen, undoStroke, withDrawing, type Draft } from './drawing-model';
   import ExampleSelect from './ExampleSelect.svelte';
-  import { saurusView } from './saurus-model';
+  import { saurusScale, saurusStretch, saurusView } from './saurus-model';
   import type { AnnealSession } from './session.svelte';
 
   let { session }: { session: AnnealSession } = $props();
 
-  /** The picture is square and covers the whole square the points may move in. */
-  const SIZE = 508;
-  const { lo, hi } = saurusBounds;
-  const sx = (x: number) => ((x - lo) / (hi - lo)) * SIZE;
-  const sy = (y: number) => SIZE - ((y - lo) / (hi - lo)) * SIZE;
+  const plot = saurusScale(640);
+  const { x: sx, y: sy } = plot;
   // a piece of no length is a dot: the short stroke lets its round caps show
   const path = (segments: readonly Segment[]) =>
     segments.map(([a, b, c, d]) => `M${sx(a).toFixed(1)},${sy(b).toFixed(1)}L${sx(c).toFixed(1)},${sy(d).toFixed(1)}${a === c && b === d ? 'h0.1' : ''}`).join('');
@@ -70,10 +67,8 @@
   /** Where in the data a pointer is, whatever size the picture is shown at. */
   const at = (event: PointerEvent): XY => {
     const box = (event.currentTarget as SVGSVGElement).getBoundingClientRect();
-    const scale = box.width / (SIZE + 2); // the picture has a border one wide
-    const x = (event.clientX - box.left) / scale - 1;
-    const y = (event.clientY - box.top) / scale - 1;
-    return [lo + (x / SIZE) * (hi - lo), lo + ((SIZE - y) / SIZE) * (hi - lo)];
+    const scale = box.width / (plot.width + 2); // the picture has a border one wide
+    return plot.back((event.clientX - box.left) / scale - 1, (event.clientY - box.top) / scale - 1);
   };
   const down = (event: PointerEvent) => {
     if (!draft || event.button !== 0) return;
@@ -124,15 +119,16 @@
         </label>
       </div>
     </div>
-    <div class="sa-body">
+    <div class="sa-body sa-saurus">
+      <div class="sa-pictured">
       <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
       <svg
         class="sa-plot"
         class:drawing={!!draft}
         data-testid="sa-plot"
-        viewBox="0 0 {SIZE} {SIZE}"
-        width={SIZE}
-        height={SIZE}
+        viewBox="0 0 {plot.width} {plot.height}"
+        width={plot.width}
+        height={plot.height}
         role={draft ? 'application' : 'img'}
         tabindex={draft ? 0 : undefined}
         aria-label={draft
@@ -161,40 +157,46 @@
         {/if}
       </svg>
       {#if draft && drawing}
-        <div class="sa-readout sa-draw" data-testid="sa-draw">
-          <h3>Draw a shape</h3>
-          <p>Drag on the picture to draw a shape for the points.</p>
-          <p class="keys">Keyboard: Tab to the picture. Arrows move the pen (Shift: further), Space puts it down or lifts it.</p>
-          <label class="sa-check"><input type="checkbox" checked={draft.fit} onchange={(e) => edit({ ...draft!, fit: e.currentTarget.checked })} /> Fit it to the statistics</label>
-          <div class="drawnotes" data-testid="sa-drawnotes" aria-live="polite">
-            {#each drawing.notes as note (note)}<p>{note}</p>{/each}
-          </div>
-          <p class="sa-key" data-testid="sa-drawcount">{drawing.count}</p>
+        <div class="sa-draw" data-testid="sa-draw">
           <div class="acts">
+            <label class="sa-check"><input type="checkbox" checked={draft.fit} onchange={(e) => edit({ ...draft!, fit: e.currentTarget.checked })} /> Fit it to the statistics</label>
             <button class="btn" onclick={() => edit(undoStroke(draft!))} disabled={draft.strokes.length === 0}>Undo stroke</button>
             <button class="btn" onclick={() => edit(clearStrokes(draft!))} disabled={draft.strokes.length === 0}>Clear</button>
             <button class="btn primary" onclick={use} disabled={!drawing.usable}>Use this shape</button>
             <button class="btn" onclick={leave}>Cancel</button>
           </div>
+          <div class="drawnotes" data-testid="sa-drawnotes" aria-live="polite">
+            {#each drawing.notes as note (note)}<p>{note}</p>{/each}
+          </div>
         </div>
       {:else}
-      <div class="sa-readout">
-        {#each view.cards as card (card.name)}
-          <div class="sa-stat" class:hit={card.hit} data-testid="sa-stat">
-            <div class="n">{card.name}{#if card.hit} · this move would change it{/if}</div>
-            <div class="v">{card.text}<span class="ok" title={card.same ? 'as at the start' : 'changed'}>{card.same ? '✓' : '✗'}<span class="sr-only">{card.same ? 'as at the start' : 'changed'}</span></span></div>
-          </div>
-        {/each}
-        <div class="sa-stat big">
-          <div class="n">average distance to the shape</div>
-          <div class="v" data-testid="sa-average">{view.average}</div>
-        </div>
-        <p class="sa-key">✓ reads as at the start, to two decimals</p>
+        <p class="sa-key">✓ as at the start, to two decimals · x is drawn stretched {saurusStretch.toFixed(1)}×</p>
         <details class="sa-credit">
           <summary>Dinosaur: Alberto Cairo; method: Matejka and Fitzmaurice, 2017</summary>
           <p>{dinoLicence}</p>
         </details>
+      {/if}
       </div>
+      {#if draft && drawing}
+        <div class="sa-readout">
+          <h3>Draw a shape</h3>
+          <p>Drag on the picture to draw a shape for the points.</p>
+          <p class="keys">Keyboard: Tab to the picture. Arrows move the pen (Shift: further), Space puts it down or lifts it.</p>
+          <p class="sa-key" data-testid="sa-drawcount">{drawing.count}</p>
+        </div>
+      {:else}
+        <div class="sa-readout">
+          {#each view.cards as card (card.name)}
+            <div class="sa-stat" class:hit={card.hit} data-testid="sa-stat">
+              <div class="n">{card.label}</div>
+              <div class="v">{card.text}<span class="ok" title={card.same ? 'as at the start' : 'changed'}>{card.same ? '✓' : '✗'}<span class="sr-only">{card.same ? 'as at the start' : 'changed'}</span></span></div>
+            </div>
+          {/each}
+          <div class="sa-stat big">
+            <div class="n">average distance to the shape</div>
+            <div class="v" data-testid="sa-average">{view.average}</div>
+          </div>
+        </div>
       {/if}
     </div>
   </section>

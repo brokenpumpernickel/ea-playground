@@ -1,9 +1,10 @@
 <script lang="ts">
-  import { saurusBounds, targetOf, tspInstance, tspPlaces, type AnnealSolution } from '../../engine';
+  import { targetOf, tspInstance, tspPlaces, type AnnealSolution } from '../../engine';
   import { layoutCities } from '../route-map-model';
   import { colourAt } from '../landscape-grid';
   import type { AnnealSession } from './session.svelte';
   import { nearestBlock, timeView } from './time-model';
+  import { saurusScale } from './saurus-model';
   import { landscapeOf } from './walker-model';
   import { count, sig } from './words';
 
@@ -43,11 +44,14 @@
   // the pictures
   const SIDE = 106;
   const within = (value: number, lo: number, hi: number) => 3 + ((value - lo) / (hi - lo || 1)) * (SIDE - 6);
-  const px = (x: number) => within(x, saurusBounds.lo, saurusBounds.hi);
+  // the data keep the proportions of the large picture, in the middle of the square frame
+  const small = saurusScale(SIDE - 6);
+  const px = (x: number) => 3 + small.x(x);
+  const py = (y: number) => (SIDE - small.height) / 2 + small.y(y);
   const shape = $derived(
     shown.setup.problem === 'datasaurus'
       ? targetOf(shown.setup)
-          .map(([a, b, c, d]) => `M${px(a).toFixed(1)},${(SIDE - px(b)).toFixed(1)}L${px(c).toFixed(1)},${(SIDE - px(d)).toFixed(1)}${a === c && b === d ? 'h0.1' : ''}`)
+          .map(([a, b, c, d]) => `M${px(a).toFixed(1)},${py(b).toFixed(1)}L${px(c).toFixed(1)},${py(d).toFixed(1)}${a === c && b === d ? 'h0.1' : ''}`)
           .join('')
       : '',
   );
@@ -119,7 +123,7 @@
           <svg width={SIDE} height={SIDE} viewBox="0 0 {SIDE} {SIDE}" aria-hidden="true">
             {#if picture.solution.kind === 'points'}
               <path class="shape" d={shape} />
-              {#each picture.solution.points as [x, y], k (k)}<circle class="pt" cx={px(x).toFixed(1)} cy={(SIDE - px(y)).toFixed(1)} r="1.4" />{/each}
+              {#each picture.solution.points as [x, y], k (k)}<circle class="pt" cx={px(x).toFixed(1)} cy={py(y).toFixed(1)} r="1.4" />{/each}
             {:else if picture.solution.kind === 'tour'}
               <path class="road" d={route(picture.solution)} />
             {:else}

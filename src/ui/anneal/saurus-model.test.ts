@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { annealAlgorithm, annealDefaults, dinoPoints, distanceToShape, replayBlock, targetOf, type AnnealEvent } from '../../engine';
 import { createRun } from '../../run';
-import { saurusView } from './saurus-model';
+import { saurusScale, saurusView } from './saurus-model';
 
 const setup = { problem: 'datasaurus', target: 'star', start: 'dino', fit: true, drawing: [] } as const;
 const run = createRun(annealAlgorithm, { setup, params: annealDefaults(setup).params, seed: 1 });
@@ -50,5 +50,44 @@ describe('the data on screen', () => {
     const after = view(refused);
     expect(after.cards.some((c) => c.hit)).toBe(true);
     expect(after.cards.every((c) => c.same)).toBe(true); // the points themselves did not change
+  });
+});
+
+describe('the label over a statistic', () => {
+  test('is its name, and on a statistic the move would change a short line that says so', () => {
+    expect(view(0).cards.map((c) => c.label)).toEqual(view(0).cards.map((c) => c.name));
+    const cards = view(refused).cards;
+    expect(cards.some((c) => c.hit)).toBe(true);
+    const short = ['mean x', 'mean y', 'sd x', 'sd y', 'corr.'];
+    cards.forEach((c, k) => expect(c.label).toBe(c.hit ? `${short[k]} would change` : c.name));
+  });
+});
+
+describe('the shape of the picture', () => {
+  const plot = saurusScale(650);
+  /** How wide a set of places is on screen for each unit of its height. */
+  const proportion = (places: readonly (readonly [number, number])[]) => {
+    const xs = places.map(([x]) => plot.x(x));
+    const ys = places.map(([, y]) => plot.y(y));
+    return (Math.max(...xs) - Math.min(...xs)) / (Math.max(...ys) - Math.min(...ys));
+  };
+  const ends = (target: 'circle' | 'star') => targetOf({ ...setup, target }).flatMap(([a, b, c, d]) => [[a, b], [c, d]] as const);
+
+  test('is wide enough that the fitted shapes keep their proportions', () => {
+    expect(plot.height).toBe(405);
+    expect(proportion(ends('circle'))).toBeCloseTo(1, 1);
+    // a five-pointed star standing on two points is a little wider than tall
+    expect(proportion(ends('star'))).toBeCloseTo(1.05, 1);
+    expect(proportion(dinoPoints)).toBeGreaterThan(1.2);
+  });
+
+  test('covers the whole square the points may move in', () => {
+    expect([plot.x(-9), plot.x(109), plot.y(-9), plot.y(109)]).toEqual([0, 650, 405, 0]);
+  });
+
+  test('tells where in the data a place on screen is', () => {
+    const [x, y] = plot.back(plot.x(31), plot.y(77));
+    expect(x).toBeCloseTo(31, 9);
+    expect(y).toBeCloseTo(77, 9);
   });
 });

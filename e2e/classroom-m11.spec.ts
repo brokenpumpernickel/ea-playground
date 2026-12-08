@@ -97,8 +97,8 @@ test('the eleventh classroom scenario: hill climbing, annealing, a tour and the 
   await load(page, 'Dino to star');
   await page.getByTestId('sa-target').selectOption('draw');
   const box = (await page.getByTestId('sa-plot').boundingBox())!;
-  const scale = box.width / 510;
-  const to = (x: number, y: number) => [box.x + (1 + ((x + 9) / 118) * 508) * scale, box.y + (1 + 508 - ((y + 9) / 118) * 508) * scale] as const;
+  const scale = box.width / 642;
+  const to = (x: number, y: number) => [box.x + (1 + ((x + 9) / 118) * 640) * scale, box.y + (1 + 398 - ((y + 9) / 118) * 398) * scale] as const;
   const stroke = async (points: readonly (readonly [number, number])[]) => {
     await page.mouse.move(...to(...points[0]!));
     await page.mouse.down();
@@ -115,7 +115,7 @@ test('the eleventh classroom scenario: hill climbing, annealing, a tour and the 
   await restart(page);
   await toEnd(page);
   const average = (await page.getByTestId('sa-average').textContent())!;
-  // a face is harder than one outline: a few points stay between its parts (0.537 here; a circle or a house ends near 0.01)
+  // a face is harder than a circle: some points stay well off it (0.537 here; a circle ends near 0.01)
   expect(Number(average)).toBeGreaterThan(0.3);
   expect(Number(average)).toBeLessThan(0.7);
   await shot(page, 'classroom-11-drawing-reached');
