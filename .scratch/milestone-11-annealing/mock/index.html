@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Simulated annealing – design mock (throwaway)</title>
+<link rel="stylesheet" href="mock.css">
+</head>
+<body>
+<main id="canvas">
+  <header id="top">
+    <div id="brand">
+      <span class="logo" aria-hidden="true">🜂</span>
+      <div>
+        <select id="problem" aria-label="Problem"><option value="saurus">Annealing · Datasaurus</option><option value="landscape">Annealing · Landscape</option><option value="tsp">Annealing · TSP</option></select>
+        <div class="s" id="subtitle"></div>
+      </div>
+    </div>
+    <ol id="ribbon" aria-label="Steps of a move"></ol>
+    <div id="gen"><div class="g" id="gentitle"></div><div class="l" id="genline"></div></div>
+  </header>
+
+  <nav id="transport">
+    <button class="btn quiet" id="reset" title="Reset">↺</button>
+    <button class="btn quiet" id="back">◂ Back <kbd>←</kbd></button>
+    <button class="btn primary" id="step">Step ▸ <kbd>→</kbd></button>
+    <button class="btn" id="move">Move ▸▸ <kbd>⇧→</kbd></button>
+    <button class="btn" id="blockbtn"></button>
+    <span class="vsep"></span>
+    <button class="btn" id="play">▶ Run <kbd>Space</kbd></button>
+    <button class="btn quiet" id="toend">Run to stop</button>
+    <select id="speed" aria-label="Playback speed"><option value="0">Slow</option><option value="1">Medium</option><option value="2" selected>Fast</option><option value="3">Max</option></select>
+    <span class="vsep"></span>
+    <label class="field">Seed <input id="seed" type="number"></label>
+    <label class="field">Rule <select id="rule"><option value="metropolis">Metropolis</option><option value="fixed">Fixed chance (paper)</option><option value="greedy">Only better</option></select></label>
+    <span class="vsep"></span>
+    <span class="only saurus">
+      <label class="field">Target <select id="target"></select></label>
+      <label class="field">Start <select id="start"><option value="dino">Dinosaur</option><option value="cloud">Plain cloud</option></select></label>
+      <button class="btn" id="draw">✎ Draw</button>
+    </span>
+    <span class="only landscape"><label class="field">Function <select id="fn"><option value="two-peaks">Two peaks</option><option value="rastrigin">Rastrigin</option><option value="himmelblau">Himmelblau</option></select></label></span>
+    <span class="only tsp"><label class="field">Move <select id="movekind"><option value="inversion">Reverse a part (2-opt)</option><option value="swap">Swap two cities</option><option value="insertion">Move one city</option></select></label></span>
+    <span style="flex:1"></span>
+    <button class="btn quiet" id="theme" title="Light or dark">◐</button>
+  </nav>
+
+  <section class="panel" id="solution">
+    <div class="ph"><h2 id="solutiontitle"></h2><div class="r" id="solutionnote"></div></div>
+    <div id="solutionbody">
+      <div id="plotbox">
+        <canvas id="heat" width="560" height="560"></canvas>
+        <svg id="plot" viewBox="0 0 560 560" width="560" height="560" role="img" aria-label="The current solution"></svg>
+      </div>
+      <div id="drawbar" hidden>
+        <b>Drag on the picture to draw the shape the points should make.</b>
+        <label class="check"><input id="fit" type="checkbox" checked> Fit it to the statistics</label>
+        <div id="drawnote"></div>
+        <button class="btn" id="undo">Undo stroke</button>
+        <button class="btn" id="clear">Clear</button>
+        <button class="btn primary" id="done">Use this shape</button>
+        <button class="btn" id="cancel">Cancel</button>
+      </div>
+      <div id="readout"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="movepanel">
+    <div class="ph"><h2 id="movetitle">This move</h2><div class="r" id="movenote"></div></div>
+    <div id="steps"></div>
+    <div id="outcome" role="status"></div>
+  </section>
+
+  <section class="panel" id="rulepanel">
+    <div class="ph"><h2>The chance of taking a worse move</h2></div>
+    <svg id="chance" viewBox="0 0 520 230" width="520" height="230" role="img"></svg>
+    <h3 id="cooltitle">Temperature</h3>
+    <svg id="cool" viewBox="0 0 520 150" width="520" height="150" role="img"></svg>
+    <h3>This block so far</h3>
+    <div id="tally"></div>
+  </section>
+
+  <section class="panel" id="timepanel">
+    <div class="ph"><h2>Over time</h2><div class="r" id="timenote"></div></div>
+    <div id="timebody">
+      <svg id="series" viewBox="0 0 1040 224" width="1040" height="224" role="img"></svg>
+      <div id="film"></div>
+    </div>
+  </section>
+</main>
+<script src="data.js"></script>
+<script src="sa.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
