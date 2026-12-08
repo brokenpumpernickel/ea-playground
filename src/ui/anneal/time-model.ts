@@ -39,6 +39,9 @@ export interface TimeView {
 
 const valueText = (setup: AnnealSetup, value: number) => (setup.problem === 'tsp' ? lengthText(value) : fixed(value, 3));
 
+/** The count under a picture: from a million on it is shortened to fit. */
+export const movesText = (moves: number): string => (moves < 1_000_000 ? `${count(moves)} moves` : `${+(moves / 1_000_000).toFixed(2)}M moves`);
+
 function labelOf(setup: AnnealSetup): string {
   if (setup.problem === 'datasaurus') return 'average distance to the shape · lower is better';
   if (setup.problem === 'tsp') return 'length of the tour · lower is better';
@@ -64,7 +67,8 @@ export function timeView(setup: AnnealSetup, { state, last, cycle, so, atEnd, pa
   const values = [...now, ...(best ?? [])].map(([, v]) => v).concat(known ? [known.value] : []);
   const low = setup.problem === 'tsp' ? Math.min(...values) : Math.min(0, ...values);
   const highest = Math.max(...values);
-  const high = highest > low ? highest : low + 1;
+  // the three labels of the axis must stay different: a tour's are whole numbers, and equal lengths can differ in their last decimals
+  const high = setup.problem === 'tsp' ? Math.max(highest, low + 2) : highest > low + 1e-9 ? highest : low + 1;
 
   const finished = atEnd ? cycle : cycle - 1;
   const keys = setup.problem === 'datasaurus' ? (['better', 'worse', 'stats'] as const) : (['better', 'worse'] as const);
@@ -84,7 +88,7 @@ export function timeView(setup: AnnealSetup, { state, last, cycle, so, atEnd, pa
   const pictures = [...new Set([...marks, last])].map((block) => {
     const current = block === cycle;
     const of = current ? so : states[block]!;
-    return { block, caption: `${count(of.moves)} moves`, value: valueText(setup, of.value), current, solution: of.solution };
+    return { block, caption: movesText(of.moves), value: valueText(setup, of.value), current, solution: of.solution };
   });
 
   const ends = states.map((s) => s.moves);

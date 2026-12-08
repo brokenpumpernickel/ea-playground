@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { heatLayout, pixelOf, pointAt } from './heatmap-draw';
+import { heatLayout, pixelOf, pointAt, ringLabelAt } from './heatmap-draw';
 import { canvasSize } from './landscape-canvas';
 
 describe('the heatmap’s layout and pixel mapping', () => {
@@ -40,5 +40,22 @@ describe('the heatmap’s layout and pixel mapping', () => {
   test('a zoomed region maps its own corners to the corners of the plot', () => {
     const zoomed = { x0: 1, x1: 3, y0: -2, y1: 0 };
     expect(pixelOf(layout, zoomed, 1, 0)).toEqual({ px: layout.L, py: layout.T });
+  });
+});
+
+describe('the radius written by a ring', () => {
+  const layout = heatLayout(418, 376); // the plot is 48…340 across and 30…338 down
+
+  test('stands above the ring where there is room', () => {
+    expect(ringLabelAt(layout, { cx: 190, cy: 180, ry: 31 })).toEqual({ x: 190, y: 144 });
+  });
+
+  test('stands below it at the top edge, and is kept off the sides', () => {
+    expect(ringLabelAt(layout, { cx: 50, cy: 40, ry: 31 })).toEqual({ x: 74, y: 85 });
+    expect(ringLabelAt(layout, { cx: 338, cy: 180, ry: 31 })).toEqual({ x: 316, y: 144 });
+  });
+
+  test('stands inside the top of the plot when the ring is as tall as the plot', () => {
+    expect(ringLabelAt(layout, { cx: 190, cy: 180, ry: 400 })).toEqual({ x: 190, y: 44 });
   });
 });

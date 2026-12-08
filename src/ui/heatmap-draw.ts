@@ -12,6 +12,14 @@ export interface HeatLayout {
 
 export const heatLayout = (width: number, height: number): HeatLayout => ({ L: 48, T: 30, R: width - 78, B: height - 38 });
 
+/** Where the radius of a ring is written: above the ring, or below it at the top edge, and always inside the plot. */
+export function ringLabelAt({ L, T, R, B }: HeatLayout, { cx, cy, ry }: { cx: number; cy: number; ry: number }): { x: number; y: number } {
+  const x = Math.min(R - 24, Math.max(L + 26, cx));
+  const above = cy - ry - 5;
+  const below = cy + ry + 14;
+  return { x, y: above - 12 >= T ? above : below + 4 <= B ? below : T + 14 };
+}
+
 /** The number of pixels across and down the plot (the first pixel is the region's near edge, the last its far edge). */
 const plotSize = ({ L, T, R, B }: HeatLayout) => ({ pw: Math.round(R - L), ph: Math.round(B - T) });
 

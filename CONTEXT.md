@@ -1,6 +1,6 @@
 # Evolutionary Algorithms Teaching App
 
-An interactive web app that lets students watch and step through evolutionary algorithms, genetic algorithms and Cartesian genetic programming so far, so they can connect each algorithm mechanic to the changing solutions.
+An interactive web app that lets students watch and step through evolutionary algorithms, genetic algorithms, Cartesian genetic programming and simulated annealing so far, so they can connect each algorithm mechanic to the changing solutions.
 
 ## Language
 
@@ -15,7 +15,7 @@ One full cycle that turns the current population into the next one.
 _Avoid_: Iteration, epoch, round
 
 **Stage**:
-One phase of a generation, in the algorithm's fixed order. In a genetic algorithm: selection, pairing, crossover, mutation, evaluation of offspring, replacement. In Cartesian genetic programming: mutation, evaluation, selection. What the run starts from is made and evaluated once as a setup stage before generation 1.
+One phase of a generation, in the algorithm's fixed order. In a genetic algorithm: selection, pairing, crossover, mutation, evaluation of offspring, replacement. In Cartesian genetic programming: mutation, evaluation, selection. In simulated annealing every move of a block is a stage. What the run starts from is made and evaluated once as a setup stage before generation 1.
 _Avoid_: Step (when meaning a phase), phase, operator (an operator is the method used inside a stage)
 
 **Micro-step**:
@@ -43,7 +43,7 @@ An operator setting changed mid-generation that takes effect at the next generat
 _Avoid_: Queued setting, draft setting
 
 **Reset**:
-Starting a new run from generation zero, required when changing the problem, representation, population size, initialization, or seed (in Cartesian genetic programming: the task, the grid, the gates on offer, or the seed).
+Starting a new run from generation zero, required when changing the problem, representation, population size, initialization, or seed (in Cartesian genetic programming: the task, the grid, the gates on offer, or the seed; in simulated annealing: the example, its function, map, target or starting points, or the seed).
 _Avoid_: Restart (ambiguous with re-running the same seed)
 
 ### Individuals and scores
@@ -308,3 +308,29 @@ _Avoid_: Hill climbing (it hides the λ), steady state
 **Error** (Cartesian genetic programming):
 How far a program is from its task, lower being better: the summed difference from the target over the points of a curve, or the number of wrong output bits of a circuit. A program is **solved** when every point is close enough, or every bit right.
 _Avoid_: Fitness (the app maximises fitness everywhere; on this screen students read the error), loss
+
+### Simulated annealing
+
+**Move**:
+One proposed small change to the single current solution, together with the decision to take or refuse it. A refused move is still a move.
+_Avoid_: Iteration, step (a step is how far a move goes), mutation
+
+**Block** (simulated annealing):
+A fixed number of moves judged at one temperature; what a generation is to the other algorithms. Not the trap problem's block of genes.
+_Avoid_: Epoch, iteration, temperature level
+
+**Temperature**:
+The number the acceptance rule uses to decide how willing it is to take a worse move. It is high at the start and falls from block to block.
+_Avoid_: Heat, energy
+
+**Cooling schedule**:
+How the temperature goes from its start to its end value over the planned number of blocks.
+_Avoid_: Annealing curve
+
+**Acceptance rule**:
+How the chance of taking a move follows from how much worse it is and from the temperature. **Metropolis** (the textbook's): always if not worse, else exp(−Δ/T). **Fixed chance** (the Datasaurus paper's): always if better, else T, however much worse. **Only better**: never a move that is not better.
+_Avoid_: Selection (that is a stage of a genetic algorithm)
+
+**Target shape**:
+The drawing the Datasaurus's points are moved towards, as lines and dots: one of the ready shapes or a student's own. A point's distance to it is what a move tries to shorten, while the data's five statistics must go on reading the same.
+_Avoid_: Template, goal image

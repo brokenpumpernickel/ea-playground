@@ -47,6 +47,16 @@ export interface WalkerView {
   readonly sentence: string;
 }
 
+/** What is named on the two plots, the move being judged first: it has the first choice of room. */
+export function namedMarks({ walker, best, proposal }: Pick<WalkerView, 'walker' | 'best' | 'proposal'>): { readonly text: string; readonly at: Point; readonly wish: 'above' | 'below' }[] {
+  const onBest = walker.x === best.x && walker.y === best.y;
+  return [
+    ...(proposal && proposal.fate !== 'taken' ? [{ text: proposal.fate === 'open' ? 'proposed' : 'refused', at: proposal.to, wish: 'above' as const }] : []),
+    { text: onBest ? 'walker · best' : 'walker', at: walker, wish: 'below' as const },
+    ...(onBest ? [] : [{ text: 'best', at: best, wish: 'above' as const }]),
+  ];
+}
+
 const point = ([x, y]: XY): Point => ({ x, y });
 const placeOf = (solution: AnnealState['solution']): Point => {
   if (solution.kind !== 'place') throw new Error('A landscape needs a place');

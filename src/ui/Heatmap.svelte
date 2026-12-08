@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import { drawHeatmap, heatLayout, pixelOf, pointAt } from './heatmap-draw';
+  import { drawHeatmap, heatLayout, pixelOf, pointAt, ringLabelAt } from './heatmap-draw';
   import { heatUnit, plotUnit } from './heat-zoom';
   import { panBy, wholeView, zoomAbout, zoomBy, type MapView } from './map-zoom';
   import { canvasSize } from './landscape-canvas';
@@ -149,7 +149,7 @@
       <defs><clipPath id="ring-clip"><rect x={layout.L} y={layout.T} width={layout.R - layout.L} height={layout.B - layout.T} /></clipPath></defs>
       <g clip-path="url(#ring-clip)">
         <ellipse class="nicheRing" cx={ringShape.cx} cy={ringShape.cy} rx={ringShape.rx} ry={ringShape.ry} data-testid="niche-ring" data-id={ring.id} data-sigma={ring.sigma} data-cx={ringShape.cx} data-cy={ringShape.cy} data-rx={ringShape.rx} data-ry={ringShape.ry} />
-        <text class="nicheLabel" x={ringShape.cx} y={ringShape.cy - ringShape.ry - 5} text-anchor="middle" data-testid="niche-label">σ = {ring.sigma}</text>
+        <text class="nicheLabel" {...ringLabelAt(layout, ringShape)} text-anchor="middle" data-testid="niche-label">σ = {ring.sigma}</text>
       </g>
     </svg>
   {/if}

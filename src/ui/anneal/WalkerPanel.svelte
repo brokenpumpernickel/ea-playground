@@ -2,12 +2,14 @@
   import { landscapeFunctionInfo, landscapeFunctions, type LandscapeFunction } from '../../engine';
   import Heatmap from '../Heatmap.svelte';
   import { subRegion } from '../heat-zoom';
+  import { heatLayout, pixelOf, ringLabelAt } from '../heatmap-draw';
   import type { MapView } from '../map-zoom';
   import Surface from '../Surface.svelte';
   import { defaultView, type SurfaceView } from '../surface-projection';
   import ExampleSelect from './ExampleSelect.svelte';
+  import { nameBox, placeNames, type Box, type Named } from './names';
   import type { AnnealSession } from './session.svelte';
-  import { landscapeOf, placeText, walkerView, type WalkerView } from './walker-model';
+  import { landscapeOf, namedMarks, placeText, walkerView, type WalkerView } from './walker-model';
 
   let { session }: { session: AnnealSession } = $props();
 
@@ -29,16 +31,23 @@
     session.requestSetup({ problem: 'landscape', function: next });
   }
 
-  /** Where a mark's name goes: above or below it as wished, inwards at a side, and beside it at the top edge. */
-  function name(at: { px: number; py: number }, wish: 'above' | 'below', width: number) {
-    const left = at.px < 80;
-    const right = at.px > width - 120;
-    if (wish === 'above' && at.py < 48) return { x: at.px + (right ? -14 : 14), y: at.py + 5, 'text-anchor': right ? 'end' : 'start' } as const;
-    return { x: at.px + (left ? -8 : right ? 8 : 0), y: at.py + (wish === 'above' ? -14 : 24), 'text-anchor': left ? 'start' : right ? 'end' : 'middle' } as const;
-  }
-
   type Project = (p: { x: number; y: number }) => { px: number; py: number; hidden?: boolean };
   const path = (project: Project, points: WalkerView['path']) => points.map((p, k) => `${k ? 'L' : 'M'}${project(p).px.toFixed(1)},${project(p).py.toFixed(1)}`).join('');
+  // the two plots, in their own pixels; the heatmap clips what it draws to its plot, and has the ring's radius written in it
+  const heat = heatLayout(418, 376);
+  const heatPlot: Box = { left: heat.L, top: heat.T, right: heat.R, bottom: heat.B };
+  const surfacePlot: Box = { left: 2, top: 2, right: 392, bottom: 374 };
+  const ringName = $derived.by(() => {
+    if (!view || !region) return [];
+    const { x, y, sigma } = view.ring;
+    const at = pixelOf(heat, region, x, y);
+    const ry = at.py - pixelOf(heat, region, x, y + sigma).py;
+    const label = ringLabelAt(heat, { cx: at.px, cy: at.py, ry });
+    return [nameBox(`σ = ${sigma}`, { ...label, anchor: 'middle' })];
+  });
+
+  const named = (project: Project): Named[] => (view ? namedMarks(view).map(({ text, at, wish }) => ({ text, wish, ...project(at) })) : []);
+
   const star = (cx: number, cy: number) =>
     Array.from({ length: 10 }, (_, k) => {
       const a = -Math.PI / 2 + (k * Math.PI) / 5;
@@ -47,7 +56,7 @@
     }).join(' ');
 </script>
 
-{#snippet marks(project: Project, width: number)}
+{#snippet marks(project: Project, plot: Box, taken: readonly Box[])}
   {#if view}
     <g class="sa-walk">
       {#each view.dots as dot, k (k)}
@@ -66,11 +75,9 @@
       {/if}
       {#each [project(view.best)] as best, k (k)}
         <polygon class="best" class:hidden={best.hidden} data-mark="best" data-x={view.best.x} data-y={view.best.y} points={star(best.px, best.py)} />
-        <text {...name(best, 'above', width)}>best</text>
       {/each}
       {#each [project(view.walker)] as at, k (k)}
         <circle class="walker" class:hidden={at.hidden} data-mark="walker" data-x={view.walker.x} data-y={view.walker.y} cx={at.px} cy={at.py} r="9" />
-        <text {...name(at, 'below', width)}>walker</text>
       {/each}
       {#if view.proposal && view.proposal.fate !== 'taken'}
         {@const to = project(view.proposal.to)}
@@ -81,14 +88,18 @@
           <path class="halo" d="M{to.px - 7},{to.py - 7}l14,14m0,-14l-14,14" />
           <path class="cross" data-mark="refused" data-x={view.proposal.to.x} data-y={view.proposal.to.y} d="M{to.px - 7},{to.py - 7}l14,14m0,-14l-14,14" />
         {/if}
-        <text {...name(to, 'above', width)}>{view.proposal.fate === 'open' ? 'proposed' : 'refused'}</text>
       {/if}
+      {#each [named(project)] as names, n (n)}
+        {#each placeNames(names, plot, taken) as at, k (k)}
+          <text x={at.x.toFixed(1)} y={at.y.toFixed(1)} text-anchor={at.anchor}>{names[k]!.text}</text>
+        {/each}
+      {/each}
     </g>
   {/if}
 {/snippet}
 
-{#snippet onHeat(project: Project)}{@render marks(project, 418)}{/snippet}
-{#snippet onSurface(project: Project)}{@render marks(project, 394)}{/snippet}
+{#snippet onHeat(project: Project)}{@render marks(project, heatPlot, ringName)}{/snippet}
+{#snippet onSurface(project: Project)}{@render marks(project, surfacePlot, [])}{/snippet}
 
 {#if setup && view && info && region}
   <section class="panel sa-solution" aria-labelledby="sa-solution-title">

@@ -1,8 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { cgpAlgorithm, cgpDefaultParams, cgpShape, nodesInUse, formatGenes, formatTour, gaAlgorithm, landscapeDefaults, landscapeFunctionInfo, landscapeProblem, metricsOfProblem, trapProblem, tspDefaults, tspProblem, type GaParams, type KnapsackOptions, type LandscapeOptions, type TrapOptions, type TspOptions } from '../src/engine';
+import { annealAlgorithm, annealDefaults, cgpAlgorithm, cgpDefaultParams, cgpShape, nodesInUse, formatGenes, formatTour, gaAlgorithm, landscapeDefaults, landscapeFunctionInfo, landscapeProblem, metricsOfProblem, trapProblem, tspDefaults, tspProblem, type AnnealSetup, type GaParams, type KnapsackOptions, type LandscapeOptions, type TrapOptions, type TspOptions } from '../src/engine';
 import { createRun } from '../src/run';
+import { annealConfigOf } from '../src/ui/anneal/link';
+import { fixed, lengthText } from '../src/ui/anneal/words';
 import { cgpConfigOf } from '../src/ui/cgp/link';
 import { errorText, lineOf } from '../src/ui/cgp/lines';
 import { entryOf } from '../src/ui/problems';
@@ -228,5 +230,28 @@ for (const [label, setup, children] of [
     }
     await expect(page.locator('[data-child]')).toHaveCount(children);
     await expectSame(4);
+  });
+}
+
+
+const annealLinks: [string, AnnealSetup][] = [
+  ['Datasaurus drawing', { problem: 'datasaurus', target: 'drawing', start: 'dino', fit: true, drawing: [[[10, 20], [30, 80], [50, 20], [70, 80], [90, 20]]] }],
+  ['landscape', { problem: 'landscape', function: 'himmelblau' }],
+  ['tour', { problem: 'tsp', map: { instance: 'random', n: 12, seed: 9 } }],
+];
+for (const [label, setup] of annealLinks) {
+  test(`the published site opens a simulated annealing ${label} link as the same run`, async ({ page }) => {
+    const params = { ...annealDefaults(setup).params, movesPerBlock: 200 };
+    await page.goto(published! + encodeConfig(annealConfigOf(setup, params, 31)));
+    await expect(page.getByTestId('link-notice')).toHaveCount(0);
+    await expect(page.getByTestId('problem-button')).toHaveText(/Simulated annealing/);
+    const run = createRun(annealAlgorithm, { setup, params, seed: 31 });
+    for (let g = 1; g <= 4; g++) {
+      await page.keyboard.press('g');
+      run.forwardCycle();
+    }
+    const { value } = run.snapshot(4).state;
+    const shown = setup.problem === 'datasaurus' ? page.getByTestId('sa-average') : page.getByTestId(setup.problem === 'tsp' ? 'sa-tour-card' : 'sa-walker-card').first().locator('.v');
+    await expect(shown).toHaveText(setup.problem === 'tsp' ? lengthText(value) : fixed(value, 3));
   });
 }

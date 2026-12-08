@@ -47,3 +47,16 @@ Restarts and reheating; adaptive temperature; moving more than one point at once
 ## Tickets
 
 02 engine: rules, schedule, landscape and tour · 03 engine: Datasaurus · 04 run layer and shell for a third algorithm · 05 screen: the Datasaurus · 06 the move and the rule · 07 the run over time · 08 landscape view · 09 tour view · 10 drawing a target · 11 parameters and share links · 12 presets · 13 review · 14 instructor's step-through.
+
+## As built (recorded at the end of the milestone)
+
+- **Picture of the Datasaurus.** Points stay within −9…109 (the mock had −8…108). Drawings are kept in whole units, at most 400 points.
+- **Rule choice.** In the head of the rule panel, beside the curve it changes, not in the transport row.
+- **Step size** is limited to 100, since a much larger one could stall the search for a step that stays in the picture.
+- **Measured, landscape** (two peaks, seeds 1 to 100): the walker ends on the high peak 40 times with annealing, 14 with only better; never cooled, it visits the peak in 99 runs and ends there in 5. **Tour** (berlin52, seeds 1 to 30): the optimum 19 times with annealing, never with only better. **Datasaurus** (star, 10 seeds): the paper's rule leaves at most one point behind, only better 8 to 13. The preset seeds were chosen to show a clear difference, and the texts give the figures beside the single run.
+- **Drawings do not all succeed.** A single outline (a circle, a house) is reached, with an average distance near 0.01. A face with eyes and a mouth ends near 0.5 with a few points between its parts: late in the run the points on the shape seldom move, so the stranded ones cannot be freed without changing a statistic.
+- **Differences from the shell the GA uses.** No keys E (focus view) or F (function). With a preset loaded its name replaces the line under the title.
+- **Shared with the GA, changed here.** The radius written by a ring on the heatmap (also the niche radius) now stays inside the plot, going below the ring at the top edge.
+- **Not checked.** Drawing with a pen or by touch on real hardware. The keyboard pen draws level and upright steps only.
+- **Evidence.** Criterion 1 by `annealing.test.ts`, `session.test.ts` and `anneal-scrub.spec.ts`; 2 by `datasaurus.test.ts` and `anneal-datasaurus.spec.ts`; 3 by `anneal-move.spec.ts`; 4 by `rules.test.ts` and `annealing.test.ts`; 5 by `saurus-model.test.ts`, `drawing-model.test.ts` and `anneal-draw.spec.ts`; 6 by `link.test.ts`, `anneal-drawer.spec.ts` and `published.spec.ts`; 7 by `presets*.test.ts`; 8 by `anneal-geometry.spec.ts`, `anneal-a11y.spec.ts`, `classroom-m11.spec.ts` (with `screenshots/`) and the instructor's step-through.
+

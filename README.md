@@ -4,12 +4,13 @@ An interactive web app for teaching evolutionary algorithms: step through a run 
 
 - **Genetic algorithms** (selection, pairing, crossover, mutation, evaluation, replacement) on Goldberg's x², a target string, the knapsack, deceptive trap functions, two-variable fitness landscapes and the travelling salesman problem.
 - **Cartesian genetic programming** (mutation, evaluation, selection with one parent) evolving formulas and logic circuits, with the program shown as a graph, as genes and as code, and how it changed over the generations.
+- **Simulated annealing** (propose a move, judge it, take or refuse it, cool) on one walker over a landscape, a travelling salesman tour, and the Datasaurus: points moved into a shape, also one you draw, while their means, spreads and correlation stay the same to two decimals.
 
 **Use it:** https://brokenpumpernickel.github.io/ea-playground/
 
 ## Share links
 
-The "Copy link" button in the Parameters drawer copies a link that carries the whole configuration (problem and its options, setup including a hand-edited population, every parameter, the seed). Opening it starts a fresh, paused run at generation 0 that is identical to the one it was copied from. It carries no history and no position in the run.
+The "Copy link" button in the Parameters drawer copies a link that carries the whole configuration (problem and its options, setup including a hand-edited population, every parameter, the seed). Opening it starts a fresh, paused run at generation 0 (block 0 for simulated annealing) that is identical to the one it was copied from. It carries no history and no position in the run.
 
 Links are made from the address the app was opened from. From the published site above they work for anyone. If you open `dist/index.html` from a folder on your computer, the app works the same, but links copied there only open on that computer.
 

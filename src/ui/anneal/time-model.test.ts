@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { annealAlgorithm, annealDefaults, replayBlock, tspInstance, type AnnealParams, type AnnealSetup, type AnnealState, type BlockSoFar } from '../../engine';
 import { createRun } from '../../run';
-import { nearestBlock, timeView } from './time-model';
+import { movesText, nearestBlock, timeView } from './time-model';
 
 const saurus: AnnealSetup = { problem: 'datasaurus', target: 'star', start: 'dino', fit: true, drawing: [] };
 const map = { instance: 'berlin52', n: 10, seed: 1 } as const;
@@ -88,6 +88,16 @@ describe('the run over time', () => {
     expect(view.shares[1]!.blocks).toEqual([[0, 20, 0.25, 0.5]]);
   });
 
+  test('keeps three different labels on the axis of a tour that never left the shortest length', () => {
+    // lengths on a circle are not whole numbers, and differ in their last decimals according to where the sum starts
+    const params = annealDefaults(berlin).params;
+    const optimum = tspInstance(map).optimum;
+    const at = (value: number) => ({ moves: 0, value, best: { value }, solution: { kind: 'tour', tour: [] }, tally: { better: 0, equal: 0, worse: 0, refused: 0, stats: 0 } });
+    const states = [at(optimum), { ...at(optimum + 1e-12), moves: 20 }];
+    const view = timeView(berlin, { state: (k) => states[k] as unknown as AnnealState, last: 1, cycle: 1, so: states[1] as unknown as BlockSoFar, atEnd: true, params });
+    expect([view.low, view.high]).toEqual([optimum, optimum + 2]);
+  });
+
   test("shares each finished block's moves out by what became of them", () => {
     const { view, state } = shown(saurus, 2);
     expect(view.shares.map((s) => s.key)).toEqual(['better', 'worse', 'stats']);
@@ -131,6 +141,10 @@ describe('the pictures along the run', () => {
     expect(now).toMatchObject({ block: 3, caption: `${so.moves.toLocaleString('en-US')} moves`, value: so.value.toFixed(3), solution: so.solution });
     const done = shown(saurus, 3).view.pictures[1]!;
     expect(done.caption).toBe('3,000 moves');
+  });
+
+  test('shortens the count of a million moves and more, which would not fit under a picture', () => {
+    expect([0, 999_000, 1_000_000, 1_250_000, 2_000_000].map(movesText)).toEqual(['0 moves', '999,000 moves', '1M moves', '1.25M moves', '2M moves']);
   });
 
   test('writes a tour length as a whole number when it is one', () => {

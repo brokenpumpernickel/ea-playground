@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { annealAlgorithm, annealDefaults, landscapeFunctionInfo, replayBlock, type AnnealEvent, type AnnealSetup, type AnnealState, type BlockSoFar, type LandscapeFunction } from '../../engine';
 import { createRun } from '../../run';
 import { createRng } from '../../run/rng';
-import { landscapeOf, placeText, walkerView } from './walker-model';
+import { landscapeOf, namedMarks, placeText, walkerView } from './walker-model';
 
 const peaks = { problem: 'landscape', function: 'two-peaks' } as const satisfies AnnealSetup;
 
@@ -103,6 +103,25 @@ describe('the cards', () => {
     expect(himmelblau.cards[0]!.name).toBe('f where it stands (make it small)');
     expect(himmelblau.ring.sigma).toBe(0.5);
     expect(himmelblau.note).toContain('σ = 0.5.');
+  });
+});
+
+describe('the names on the plots', () => {
+  const walker = { x: 1, y: 2 };
+  const to = { x: 2, y: 2 };
+  const names = (best: { x: number; y: number }, fate?: 'open' | 'taken' | 'refused') =>
+    namedMarks({ walker, best, ...(fate ? { proposal: { from: walker, to, fate } } : {}) }).map(({ text, at }) => [text, at]);
+
+  test('name the move being judged first, then the walker and the best place', () => {
+    const best = { x: -1, y: 0 };
+    expect(names(best, 'open')).toEqual([['proposed', to], ['walker', walker], ['best', best]]);
+    expect(names(best, 'refused')).toEqual([['refused', to], ['walker', walker], ['best', best]]);
+    // a move that was taken is where the walker now stands
+    expect(names(best, 'taken')).toEqual([['walker', walker], ['best', best]]);
+  });
+
+  test('are one name where the walker stands on its best place', () => {
+    expect(names({ ...walker }, 'open')).toEqual([['proposed', to], ['walker · best', walker]]);
   });
 });
 
