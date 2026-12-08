@@ -46,10 +46,11 @@ const examples: Record<AnnealSetup['problem'], { readonly chip: string; readonly
 
 export const startNameOf = (problem: AnnealSetup['problem']): string => examples[problem].start;
 
-export const annealBrand = (setup: AnnealSetup): Brand => ({
+export const annealBrand = (setup: AnnealSetup, preset?: string): Brand => ({
   id: annealMenuEntry.id,
   name: annealMenuEntry.name,
   logo: 'T↓',
-  subtitle: examples[setup.problem].subtitle,
+  // a preset's name is too long for a chip beside this algorithm's, so it takes the line under it
+  ...(preset ? { subtitle: `Preset: ${preset}`, namesPreset: true } : { subtitle: examples[setup.problem].subtitle }),
   chip: examples[setup.problem].chip,
 });

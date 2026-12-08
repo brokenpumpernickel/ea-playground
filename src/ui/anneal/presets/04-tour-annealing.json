@@ -1,0 +1,37 @@
+{
+  "v": 1,
+  "problem": "anneal",
+  "name": "berlin52: annealing",
+  "lesson": "As the temperature falls, the walk goes from often taking longer tours to taking almost only shorter ones.",
+  "lookFor": "From a random tour 30,359 long it ends on 7,542, the shortest tour known, first reached at move 123,466 of 200,000. Of seeds 1 to 30, 19 reach it; the others come within 5.7% of it.",
+  "seed": 3,
+  "setup": {
+    "problem": "tsp",
+    "map": {
+      "instance": "berlin52",
+      "n": 10,
+      "seed": 1
+    }
+  },
+  "params": {
+    "rule": "metropolis",
+    "cooling": {
+      "metropolis": {
+        "curve": "geometric",
+        "start": 200,
+        "end": 2
+      },
+      "fixed": {
+        "curve": "geometric",
+        "start": 0.4,
+        "end": 0.0001
+      }
+    },
+    "movesPerBlock": 1000,
+    "step": 1,
+    "tourMove": "inversion",
+    "stop": {
+      "generationLimit": 200
+    }
+  }
+}

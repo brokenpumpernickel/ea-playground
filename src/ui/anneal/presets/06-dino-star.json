@@ -1,0 +1,36 @@
+{
+  "v": 1,
+  "problem": "anneal",
+  "name": "Dino to star",
+  "lesson": "Very different pictures can share their means, spreads and correlation: look at the data.",
+  "lookFor": "300,000 small moves turn the dinosaur into a star (average distance 6.365 to 0.009) while the five statistics go on reading 54.26, 47.83, 16.76, 26.93 and −0.06. 25,906 moves were refused only because one of them would have changed. The rule is the paper’s, not the textbook one.",
+  "seed": 1,
+  "setup": {
+    "problem": "datasaurus",
+    "target": "star",
+    "start": "dino",
+    "fit": true,
+    "drawing": ""
+  },
+  "params": {
+    "rule": "fixed",
+    "cooling": {
+      "metropolis": {
+        "curve": "geometric",
+        "start": 2,
+        "end": 0.005
+      },
+      "fixed": {
+        "curve": "smooth",
+        "start": 0.4,
+        "end": 0.01
+      }
+    },
+    "movesPerBlock": 1000,
+    "step": 0.1,
+    "tourMove": "inversion",
+    "stop": {
+      "generationLimit": 300
+    }
+  }
+}

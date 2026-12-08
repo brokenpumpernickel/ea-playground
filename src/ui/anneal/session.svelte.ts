@@ -20,6 +20,7 @@ import type { AnnealSessionConfig } from '../session-start';
 import type { Brand } from '../shell';
 import { exampleSetups } from './examples';
 import { annealConfigOf, type AnnealLinkConfig } from './link';
+import type { AnnealPreset } from './presets';
 import { annealBrand, annealWords, count, phasesOf, startNameOf, temperatureText } from './words';
 
 export type AnnealRun = Run<AnnealSetup, AnnealParams, AnnealState, AnnealEvent>;
@@ -121,7 +122,7 @@ export function createAnnealSession(options: AnnealSessionOptions) {
     },
     get brand(): Brand {
       void core.session.version;
-      return annealBrand(run.setup);
+      return annealBrand(run.setup, core.session.presetName);
     },
     get stages() {
       void core.session.version;
@@ -187,6 +188,12 @@ export function createAnnealSession(options: AnnealSessionOptions) {
       const rescaled = changed.some((name) => name === 'function' || name === 'map');
       const params = rescaled ? { ...annealDefaults(next).params, rule: run.parameters.rule } : run.parameters;
       core.session.requestReset({ setup: next, seed: run.seed, params, changed });
+    },
+
+    /** Asks to restart with a preset's whole configuration and seed; held until confirmed. */
+    requestPreset(preset: AnnealPreset) {
+      keepDrawing();
+      core.session.requestReset({ setup: preset.setup, seed: preset.seed, params: preset.params, changed: [], preset: preset.name });
     },
 
     /** Asks to restart with another of the three examples, with its own rule, settings and seed. */

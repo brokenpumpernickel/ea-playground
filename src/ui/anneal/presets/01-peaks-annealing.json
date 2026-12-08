@@ -1,0 +1,33 @@
+{
+  "v": 1,
+  "problem": "anneal",
+  "name": "Two peaks: annealing",
+  "lesson": "Taking some worse moves while hot lets the walker leave a broad, low hill.",
+  "lookFor": "The walker stands on the narrow high peak at the end of block 27, every block from the 34th on ends there, and the run ends at f = 0.991. This seed is a good one: of seeds 1 to 100, 40 end on the high peak and 60 do not.",
+  "seed": 7,
+  "setup": {
+    "problem": "landscape",
+    "function": "two-peaks"
+  },
+  "params": {
+    "rule": "metropolis",
+    "cooling": {
+      "metropolis": {
+        "curve": "geometric",
+        "start": 0.3,
+        "end": 0.01
+      },
+      "fixed": {
+        "curve": "smooth",
+        "start": 0.4,
+        "end": 0.01
+      }
+    },
+    "movesPerBlock": 20,
+    "step": 1,
+    "tourMove": "inversion",
+    "stop": {
+      "generationLimit": 100
+    }
+  }
+}

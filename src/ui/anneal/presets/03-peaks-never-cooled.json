@@ -1,0 +1,33 @@
+{
+  "v": 1,
+  "problem": "anneal",
+  "name": "Two peaks: never cooled",
+  "lesson": "At a temperature that never falls the walker finds good places but does not stay: cooling is what makes it settle.",
+  "lookFor": "At T = 0.3 throughout, the walker stands at f = 0.994 on move 436, and ends at f = 0.195. Only the best-so-far remembers the visit. Of seeds 1 to 100, 99 visit the high peak and 5 end on it.",
+  "seed": 2,
+  "setup": {
+    "problem": "landscape",
+    "function": "two-peaks"
+  },
+  "params": {
+    "rule": "metropolis",
+    "cooling": {
+      "metropolis": {
+        "curve": "constant",
+        "start": 0.3,
+        "end": 0.3
+      },
+      "fixed": {
+        "curve": "smooth",
+        "start": 0.4,
+        "end": 0.01
+      }
+    },
+    "movesPerBlock": 20,
+    "step": 1,
+    "tourMove": "inversion",
+    "stop": {
+      "generationLimit": 100
+    }
+  }
+}

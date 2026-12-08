@@ -34,8 +34,8 @@
   <div id="brand">
     <span class="logo" aria-hidden="true">{brand.logo}</span>
     <div>
-      <div class="trow"><ProblemMenu {session} />{#if brand.chip}<span class="presetchip" data-testid="problem-chip">{brand.chip}</span>{/if}{#if session.presetName}<span class="presetchip" title="The run was started from this preset: {session.presetName}">preset: {session.presetName}</span>{/if}</div>
-      <div class="s" class:long={brand.subtitle.length > 34}>{brand.subtitle}</div>
+      <div class="trow"><ProblemMenu {session} />{#if brand.chip}<span class="presetchip" data-testid="problem-chip">{brand.chip}</span>{/if}{#if session.presetName && !brand.namesPreset}<span class="presetchip" title="The run was started from this preset: {session.presetName}">preset: {session.presetName}</span>{/if}</div>
+      <div class="s" class:long={brand.subtitle.length > 34} title={brand.namesPreset ? `The run was started from this preset: ${session.presetName}` : undefined}>{brand.subtitle}</div>
     </div>
   </div>
 

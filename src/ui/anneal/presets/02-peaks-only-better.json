@@ -1,0 +1,33 @@
+{
+  "v": 1,
+  "problem": "anneal",
+  "name": "Two peaks: only better",
+  "lesson": "Taking only better moves is hill climbing: it ends near the top of whichever hill it is on.",
+  "lookFor": "The same start as with annealing. The walker climbs the broad hill to f = 0.600; its last improvement is move 414 of 2,000, and everything after is refused. Of seeds 1 to 100, only 14 end on the high peak.",
+  "seed": 7,
+  "setup": {
+    "problem": "landscape",
+    "function": "two-peaks"
+  },
+  "params": {
+    "rule": "greedy",
+    "cooling": {
+      "metropolis": {
+        "curve": "geometric",
+        "start": 0.3,
+        "end": 0.01
+      },
+      "fixed": {
+        "curve": "smooth",
+        "start": 0.4,
+        "end": 0.01
+      }
+    },
+    "movesPerBlock": 20,
+    "step": 1,
+    "tourMove": "inversion",
+    "stop": {
+      "generationLimit": 100
+    }
+  }
+}

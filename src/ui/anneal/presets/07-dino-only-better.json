@@ -1,0 +1,36 @@
+{
+  "v": 1,
+  "problem": "anneal",
+  "name": "Dino: only better",
+  "lesson": "Without worse moves some points are left behind: a worse move by one point can be what makes room for another.",
+  "lookFor": "10 points end more than 2 units from the star, the furthest 23 units, and in the last 150,000 moves none of them came 1.5 units closer. Mean x has been pushed to 54.269, just short of reading 54.27, so more than 9 in 10 moves that would bring such a point closer would change a statistic. Seeds 1 to 10 leave 8 to 13 points behind; the paper’s rule leaves at most 1.",
+  "seed": 1,
+  "setup": {
+    "problem": "datasaurus",
+    "target": "star",
+    "start": "dino",
+    "fit": true,
+    "drawing": ""
+  },
+  "params": {
+    "rule": "greedy",
+    "cooling": {
+      "metropolis": {
+        "curve": "geometric",
+        "start": 2,
+        "end": 0.005
+      },
+      "fixed": {
+        "curve": "smooth",
+        "start": 0.4,
+        "end": 0.01
+      }
+    },
+    "movesPerBlock": 1000,
+    "step": 0.1,
+    "tourMove": "inversion",
+    "stop": {
+      "generationLimit": 300
+    }
+  }
+}

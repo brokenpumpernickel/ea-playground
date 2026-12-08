@@ -1,0 +1,37 @@
+{
+  "v": 1,
+  "problem": "anneal",
+  "name": "berlin52: only better",
+  "lesson": "Taking only shorter tours stops at a tour that no single move can shorten.",
+  "lookFor": "The same start. The tour shortens quickly to 8,055, 6.8% longer than the shortest; the last improvement is move 6,707 and the other 193,293 moves are all refused. No reversal of a part of that tour makes it shorter. Of seeds 1 to 30, none reaches 7,542.",
+  "seed": 3,
+  "setup": {
+    "problem": "tsp",
+    "map": {
+      "instance": "berlin52",
+      "n": 10,
+      "seed": 1
+    }
+  },
+  "params": {
+    "rule": "greedy",
+    "cooling": {
+      "metropolis": {
+        "curve": "geometric",
+        "start": 200,
+        "end": 2
+      },
+      "fixed": {
+        "curve": "geometric",
+        "start": 0.4,
+        "end": 0.0001
+      }
+    },
+    "movesPerBlock": 1000,
+    "step": 1,
+    "tourMove": "inversion",
+    "stop": {
+      "generationLimit": 200
+    }
+  }
+}

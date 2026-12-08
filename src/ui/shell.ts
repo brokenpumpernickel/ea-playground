@@ -16,6 +16,8 @@ export interface Brand {
   readonly subtitle: string;
   /** A short chip beside the name. */
   readonly chip?: string;
+  /** The line under the name already says which preset is running, so no chip for it is added. */
+  readonly namesPreset?: boolean;
 }
 
 /** What the shared parts of the screen call a cycle, a stage and a micro-step. */
