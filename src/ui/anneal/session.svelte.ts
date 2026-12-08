@@ -1,0 +1,159 @@
+import {
+  annealAlgorithm,
+  annealDefaults,
+  blockTemperature,
+  replayBlock,
+  type AnnealEvent,
+  type AnnealParams,
+  type AnnealRule,
+  type AnnealSetup,
+  type AnnealState,
+  type BlockSoFar,
+} from '../../engine';
+import { createRun, type Run } from '../../run';
+import { annealMenuEntry, menuName } from '../menu';
+import { startFor } from '../menu-start';
+import { createSessionCore, extend, type CoreOptions, type ResetRequest } from '../session-core.svelte';
+import type { AnnealSessionConfig } from '../session-start';
+import type { Brand } from '../shell';
+import { annealBrand, annealWords, count, phasesOf, startNameOf, temperatureText } from './words';
+
+export type AnnealRun = Run<AnnealSetup, AnnealParams, AnnealState, AnnealEvent>;
+
+export const annealDefaultSetup: AnnealSetup = { problem: 'datasaurus', target: 'star', start: 'dino', fit: true, drawing: [] };
+
+export interface AnnealSessionOptions extends CoreOptions {
+  seed?: number;
+  /** Start from this configuration (a share link) instead of the defaults. */
+  config?: AnnealSessionConfig;
+}
+
+export interface AnnealPendingReset extends ResetRequest<AnnealSetup, AnnealParams> {
+  /** Names of the settings that need the reset. */
+  readonly changed: readonly string[];
+  /** The menu entry this switches to, when the reset leaves annealing. */
+  readonly switchTo?: string;
+}
+
+/** What the screen shows at the cursor. */
+export interface AnnealShown {
+  readonly setup: AnnealSetup;
+  /** The parameters of the block on show. */
+  readonly params: AnnealParams;
+  readonly cycle: number;
+  readonly so: BlockSoFar;
+  /** The temperature of the block on show; at the start, the one the first block will run at. */
+  readonly temperature: number | null;
+}
+
+const settingNames: Record<string, string> = { target: 'target', drawing: 'drawing', fit: 'fitting', start: 'start', function: 'function', map: 'map', problem: 'example' };
+const joinWords = (words: readonly string[]) => (words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`);
+
+export function createAnnealSession(options: AnnealSessionOptions) {
+  const setup = options.config?.setup ?? annealDefaultSetup;
+  const run: AnnealRun = createRun(annealAlgorithm, {
+    setup,
+    params: options.config?.params ?? annealDefaults(setup).params,
+    seed: options.config?.seed ?? options.seed ?? annealDefaults(setup).seed,
+  });
+
+  const core = createSessionCore<AnnealSetup, AnnealParams, AnnealState, AnnealEvent, AnnealPendingReset>(run, options, {
+    words: () => annealWords(run.parameters.movesPerBlock),
+    resetSentence(reset) {
+      if (reset.switchTo) return `Switching to the problem ${menuName(reset.switchTo)} restarts the run from block 0.`;
+      if (reset.preset) return `Loading the preset “${reset.preset}” restarts the run from block 0.`;
+      return `Changing ${joinWords(reset.changed.map((name) => `the ${settingNames[name] ?? name}`))} restarts the run from block 0.`;
+    },
+  });
+
+  /** Reading a view walks a whole block, so it is done once for each change of the screen. */
+  let memo: { version: number; shown: AnnealShown } | undefined;
+  const screen = (): AnnealShown => {
+    const version = core.session.version;
+    if (memo?.version === version) return memo.shown;
+    const view = run.view();
+    const cycle = view.position.cycle;
+    const params = run.snapshot(cycle).params;
+    const so: BlockSoFar =
+      cycle === 0
+        ? { solution: view.after.solution, value: view.after.value, cost: view.after.cost, best: view.after.best, moves: 0, tally: view.after.tally, visited: [] }
+        : replayBlock(run.setup, view.before!, view.events);
+    const temperature = cycle === 0 ? blockTemperature(run.parameters, 1) : view.after.temperature;
+    memo = { version, shown: { setup: run.setup, params, cycle, so, temperature } };
+    return memo.shown;
+  };
+
+  const atMove = () => {
+    const { position } = run.view();
+    return { cycle: position.cycle, move: position.stage + 1, phase: position.micro };
+  };
+
+  return extend(core.session, {
+    get screen(): AnnealShown {
+      return screen();
+    },
+    get brand(): Brand {
+      void core.session.version;
+      return annealBrand(run.setup);
+    },
+    get stages() {
+      void core.session.version;
+      return phasesOf(run.setup.problem);
+    },
+    get startName(): string {
+      void core.session.version;
+      return startNameOf(run.setup.problem);
+    },
+    stageName: (stage: string) => `move ${stage.slice(1)}`,
+    get ribbonAt(): number {
+      void core.session.version;
+      return atMove().phase;
+    },
+    get heading(): { title: string; detail: string } {
+      const { cycle, temperature, params, so } = screen();
+      const title = `Block ${cycle} of ${count(run.parameters.stop.generationLimit)}`;
+      if (cycle === 0) return { title, detail: `the start · ${temperatureText(temperature)}` };
+      const detail = core.session.atCycleEnd ? `complete · ${count(so.moves)} moves` : `move ${count(atMove().move)} of ${count(params.movesPerBlock)}`;
+      return { title, detail: `${detail} · ${temperatureText(temperature)}` };
+    },
+    get positionText(): string {
+      void core.session.version;
+      const { cycle, move, phase } = atMove();
+      if (cycle === 0) return `Block 0, ${startNameOf(run.setup.problem)}`;
+      return `Block ${cycle}, move ${move}, ${phasesOf(run.setup.problem)[phase]![1]}`;
+    },
+    resetReason: 'These settings fix what the run starts from and aims for, so they cannot change a run that is already going.',
+
+    /** Names of the settings that have been changed and wait for the next block. */
+    get pending(): string[] {
+      void core.session.version;
+      const waiting = run.pendingParameters;
+      if (!waiting) return [];
+      const running = run.snapshot(run.lastCycle).params;
+      const differs = (key: keyof AnnealParams) => JSON.stringify(waiting[key]) !== JSON.stringify(running[key]);
+      const names: [keyof AnnealParams, string][] = [['rule', 'rule'], ['cooling', 'temperatures'], ['movesPerBlock', 'moves per block'], ['step', 'step size'], ['tourMove', 'move'], ['stop', 'number of blocks']];
+      return names.filter(([key]) => differs(key)).map(([, name]) => name);
+    },
+
+    setRule(rule: AnnealRule) {
+      core.session.changeParameters({ ...run.parameters, rule });
+    },
+
+    /** Asks to restart with another setup of the same example; the parameters and the seed stay. */
+    requestSetup(next: AnnealSetup) {
+      const changed = annealAlgorithm.setupDifferences(run.setup, next);
+      if (changed.length === 0) return;
+      core.session.requestReset({ setup: next, seed: run.seed, params: run.parameters, changed });
+    },
+
+    /** Asks to leave for another algorithm or problem; held until confirmed. */
+    requestProblemSwitch(id: string) {
+      if (id === annealMenuEntry.id) return;
+      const leaveFor = startFor(id);
+      if (!leaveFor) return;
+      core.session.requestReset({ setup: run.setup, seed: run.seed, params: run.parameters, changed: [], switchTo: id, leaveFor });
+    },
+  });
+}
+
+export type AnnealSession = ReturnType<typeof createAnnealSession>;

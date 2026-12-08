@@ -9,7 +9,7 @@
 
   const model = $derived.by(() => {
     void session.version;
-    return scrubModel(session.run, WIDTH, { start: session.startName, stage: session.stageName });
+    return scrubModel(session.run, WIDTH, { start: session.startName, stage: session.stageName, short: session.words.short });
   });
   const live = $derived(session.atLive);
   let dragging = false;

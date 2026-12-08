@@ -43,7 +43,7 @@ test('the problem menu lists the TSP as the sixth problem; choosing it restarts 
   const errors = errorsOf(page);
   await page.goto(url);
   await page.getByTestId('problem-button').click();
-  await expect(page.getByRole('menuitemradio')).toHaveText([/Goldberg x²/, /Target string/, /Knapsack/, /Trap/, /Landscape/, /TSP/, /Cartesian GP/]);
+  await expect(page.getByRole('menuitemradio')).toHaveText([/Goldberg x²/, /Target string/, /Knapsack/, /Trap/, /Landscape/, /TSP/, /Cartesian GP/, /Simulated annealing/]);
   await page.getByRole('menuitemradio', { name: 'TSP' }).click();
   await expect(page.getByTestId('reset-notice')).toHaveText('Switching to the problem TSP restarts the run from generation 0. Nothing recorded will be lost.');
   await page.getByRole('button', { name: 'Restart and apply' }).click();

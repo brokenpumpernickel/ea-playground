@@ -1,7 +1,7 @@
 import { cgpAlgorithm, cgpDefaultParams, cgpDefaultSeed, cgpDefaultSetup, cgpTask, type CgpEvent, type CgpParams, type CgpSetup, type CgpState } from '../../engine';
 import { createRun, type Run } from '../../run';
 import { cgpMenuEntry, menuName } from '../menu';
-import { defaultsOf, entryOf } from '../problems';
+import { startFor } from '../menu-start';
 import { createSessionCore, extend, type CoreOptions, type ResetRequest } from '../session-core.svelte';
 import type { CgpSessionConfig } from '../session-start';
 import type { Brand } from '../shell';
@@ -79,20 +79,11 @@ export function createCgpSession(options: CgpSessionOptions) {
       core.session.requestReset({ setup: preset.setup, seed: preset.seed, params: preset.params, changed: [], preset: preset.name });
     },
 
-    /** Asks to leave for a GA problem, opened with that problem's own defaults; held until confirmed. */
+    /** Asks to leave for another problem or algorithm, opened with its own defaults; held until confirmed. */
     requestProblemSwitch(id: string) {
-      const entry = id === cgpMenuEntry.id ? undefined : entryOf(id);
-      if (!entry) return;
-      const problemOptions = entry.defaultOptions();
-      const defaults = defaultsOf(entry, problemOptions);
-      core.session.requestReset({
-        setup: run.setup,
-        seed: run.seed,
-        params: run.parameters,
-        changed: [],
-        switchTo: id,
-        leaveFor: { algorithm: 'ga', config: { setup: { problem: entry.create(problemOptions), init: defaults.init }, params: defaults.params, seed: defaults.seed, problem: id, options: problemOptions } },
-      });
+      const leaveFor = id === cgpMenuEntry.id ? undefined : startFor(id);
+      if (!leaveFor) return;
+      core.session.requestReset({ setup: run.setup, seed: run.seed, params: run.parameters, changed: [], switchTo: id, leaveFor });
     },
   });
 }

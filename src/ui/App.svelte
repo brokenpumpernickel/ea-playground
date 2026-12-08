@@ -10,6 +10,8 @@
   import ResetNotice from './ResetNotice.svelte';
   import { targetOf } from './problems';
   import { setupOf } from './run-config';
+  import AnnealScreen from './anneal/AnnealScreen.svelte';
+  import { createAnnealSession, type AnnealSession } from './anneal/session.svelte';
   import CgpDrawer from './cgp/CgpDrawer.svelte';
   import CgpScreen from './cgp/CgpScreen.svelte';
   import { createCgpSession, type CgpSession } from './cgp/session.svelte';
@@ -40,14 +42,19 @@
     }
   }
   /** The running algorithm and its session; another algorithm is another session (ADR 0008). */
-  type Active = { readonly kind: 'ga'; readonly session: Session } | { readonly kind: 'cgp'; readonly session: CgpSession };
+  type Active =
+    | { readonly kind: 'ga'; readonly session: Session }
+    | { readonly kind: 'cgp'; readonly session: CgpSession }
+    | { readonly kind: 'anneal'; readonly session: AnnealSession };
   const build = (start: SessionStart, reduced: boolean): Active => {
     const options = {
       scheduler: { setTimeout: (callback: () => void, ms: number) => window.setTimeout(callback, ms), clearTimeout: (handle: unknown) => window.clearTimeout(handle as number) },
       reducedMotion: reduced,
       onSwitch: (next: SessionStart) => switchTo(next),
     };
-    return start.algorithm === 'ga' ? { kind: 'ga', session: createSession({ ...options, config: start.config }) } : { kind: 'cgp', session: createCgpSession({ ...options, config: start.config }) };
+    if (start.algorithm === 'ga') return { kind: 'ga', session: createSession({ ...options, config: start.config }) };
+    if (start.algorithm === 'cgp') return { kind: 'cgp', session: createCgpSession({ ...options, config: start.config }) };
+    return { kind: 'anneal', session: createAnnealSession({ ...options, config: start.config }) };
   };
   const first: SessionStart =
     startup.kind === 'cgp'
@@ -180,13 +187,15 @@
         <StagePanel session={active.session} />
         <PopulationPanel session={active.session} />
         <MetricsPanel session={active.session} {showFunction} toggleFunction={() => (showFunction = !showFunction)} />
-      {:else}
+      {:else if active.kind === 'cgp'}
         <CgpScreen session={active.session} />
+      {:else}
+        <AnnealScreen session={active.session} />
       {/if}
       <HistoryStrip {session} />
       {#if linkProblems}<LinkNotice problems={linkProblems} ondismiss={() => (linkProblems = undefined)} />{/if}
       {#if drawerOpen}
-        {#if active.kind === 'ga'}<Drawer session={active.session} onclose={closeDrawer} />{:else}<CgpDrawer session={active.session} onclose={closeDrawer} />{/if}
+        {#if active.kind === 'ga'}<Drawer session={active.session} onclose={closeDrawer} />{:else if active.kind === 'cgp'}<CgpDrawer session={active.session} onclose={closeDrawer} />{/if}
       {/if}
       {#if session.pendingChange}<DiscardNotice {session} />{/if}
       {#if session.pendingReset}<ResetNotice {session} />{/if}

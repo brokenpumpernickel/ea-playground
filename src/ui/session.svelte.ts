@@ -14,7 +14,8 @@ import type { Preset } from './presets';
 import { configOf, type RunConfig } from './run-config';
 import { plotModel, type PlotModel } from './plot-models';
 import { populationTable, type PopulationTable } from './population';
-import { cgpMenuEntry, menuName } from './menu';
+import { annealMenuEntry, cgpMenuEntry, menuName } from './menu';
+import { startFor } from './menu-start';
 import { stageTitle } from './describe';
 import { createSessionCore, extend, type CoreOptions, type PendingChange as Change, type ResetRequest } from './session-core.svelte';
 import type { GaSessionConfig } from './session-start';
@@ -196,9 +197,9 @@ export function createSession(options: SessionOptions) {
     },
     /** Asks to switch to another problem: a reset, with the problem's own defaults, held until confirmed. */
     requestProblemSwitch(id: string) {
-      if (id === cgpMenuEntry.id) {
+      if (id === cgpMenuEntry.id || id === annealMenuEntry.id) {
         // another algorithm: this run is left as it is, and the app builds a new session
-        core.session.requestReset({ setup: run.setup, seed: run.seed, params: run.parameters, changed: [], problem: { id, options: undefined }, leaveFor: { algorithm: 'cgp' } });
+        core.session.requestReset({ setup: run.setup, seed: run.seed, params: run.parameters, changed: [], problem: { id, options: undefined }, leaveFor: startFor(id)! });
         return;
       }
       const entry = entryOf(id);

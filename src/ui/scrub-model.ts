@@ -50,7 +50,7 @@ export interface ScrubModel {
 
 /** The least room between two labels; one of four-figure generations is wider and gets more ("gen 1090" in projector type). */
 const MIN_LABEL_SPACING = 78;
-const spacingFor = (lastCycle: number) => Math.max(MIN_LABEL_SPACING, `gen ${lastCycle}`.length * 11 + 14);
+const spacingFor = (lastCycle: number, short: string) => Math.max(MIN_LABEL_SPACING, `${short} ${lastCycle}`.length * 11 + 14);
 /** Cells narrower than these lose their stage ticks, and then the ticks between generations. */
 const MIN_STAGE_CELL = 18;
 const MIN_TICK_CELL = 6;
@@ -60,6 +60,8 @@ const MIN_STAGE_SPACING = 2.5;
 /** How an algorithm names generation 0 and its stages. */
 export interface HistoryWords {
   readonly start: string;
+  /** The cycle's name on the labels, when it is not "gen". */
+  readonly short?: string;
   stage(name: string): string;
 }
 
@@ -70,7 +72,7 @@ export function scrubModel(run: HistoryRun, width: number, words: HistoryWords =
   const cells = layouts.length;
   const cellWidth = width / cells;
   const cursor = run.cursor;
-  const labelStep = Math.max(1, Math.ceil(spacingFor(run.lastCycle) / cellWidth));
+  const labelStep = Math.max(1, Math.ceil(spacingFor(run.lastCycle, words.short ?? 'gen') / cellWidth));
 
   const stage = layouts[cursor.cycle]![cursor.stage]!;
   const where =
