@@ -1390,6 +1390,23 @@ svg.ringlayer .nicheLabel { font-size:13px; font-weight:700; fill:#fff; stroke:r
 .sa-credit p { position:absolute; right:0; bottom:100%; width:420px; max-height:300px; overflow:auto; margin:0 0 6px; padding:10px 12px; background:var(--surface); color:var(--ink); border:2px solid var(--ink2); border-radius:8px; z-index:5; }
 .projector .sa-stat .n, .projector .sa-key { font-size:17px; }
 .projector .sa-plot .shape { stroke-width:5; }
+.sa-plot.drawing { cursor:crosshair; touch-action:none; }
+.sa-plot.drawing .shape { opacity:.8; stroke-width:5; }
+.sa-plot.drawing .pt { opacity:.35; }
+.sa-plot .asdrawn { fill:none; stroke:var(--ink); stroke-width:2.5; stroke-linecap:round; stroke-dasharray:2 6; }
+.sa-plot .pen { display:none; fill:none; stroke:var(--acc); stroke-width:2.5; }
+.sa-plot .pen.down { display:inline; }
+.sa-plot .pen.down circle { fill:var(--acc); }
+.sa-plot:focus-visible { outline:3px solid var(--acc); outline-offset:2px; }
+.sa-plot:focus-visible .pen { display:inline; }
+.sa-draw { height:510px; }
+.sa-draw h3 { margin:0; font-size:21px; color:var(--ink); }
+.sa-draw p { margin:0; font-size:17px; line-height:1.3; }
+.sa-draw .keys { font-size:15px; }
+.sa-draw .drawnotes { display:flex; flex-direction:column; gap:5px; color:var(--ink); min-height:0; overflow:auto; }
+.sa-draw .acts { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:auto; flex:none; }
+.projector .sa-draw p, .projector .sa-draw .sa-check { font-size:18px; }
+.projector .sa-draw .keys { font-size:16px; }
 .sa-move { left:860px; top:164px; width:508px; height:590px; }
 .sa-steps { display:flex; flex-direction:column; gap:6px; padding:6px 10px; }
 .sa-step { border:2px solid var(--axis); border-radius:10px; padding:3px 10px 5px; font-size:17px; line-height:1.25; }

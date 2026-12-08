@@ -11,6 +11,7 @@ import {
   type AnnealState,
   type BlockSoFar,
   type TourMoveKind,
+  type XY,
 } from '../../engine';
 import { createRun, type Run } from '../../run';
 import { annealMenuEntry, menuName } from '../menu';
@@ -91,6 +92,13 @@ export function createAnnealSession(options: AnnealSessionOptions) {
     return memo.shown;
   };
 
+  /** The last drawing used, so that it can be chosen again after another target or example. */
+  let kept: { strokes: readonly (readonly XY[])[]; fit: boolean } | undefined;
+  const keepDrawing = () => {
+    if (run.setup.problem === 'datasaurus' && run.setup.drawing.length > 0) kept = { strokes: run.setup.drawing, fit: run.setup.fit };
+    return kept;
+  };
+
   const atMove = () => {
     const { position } = run.view();
     return { cycle: position.cycle, move: position.stage + 1, phase: position.micro };
@@ -99,6 +107,11 @@ export function createAnnealSession(options: AnnealSessionOptions) {
   return extend(core.session, {
     get screen(): AnnealShown {
       return screen();
+    },
+    /** The drawing there is to choose, if one has been made. */
+    get drawing() {
+      void core.session.version;
+      return keepDrawing();
     },
     /** The parameters as set: waiting ones too. */
     get parameters(): AnnealParams {
@@ -167,6 +180,7 @@ export function createAnnealSession(options: AnnealSessionOptions) {
      * own temperatures, step and length (they are in its units); another target or start keeps the parameters.
      */
     requestSetup(next: AnnealSetup) {
+      keepDrawing();
       const changed = annealAlgorithm.setupDifferences(run.setup, next);
       if (changed.length === 0) return;
       const rescaled = changed.some((name) => name === 'function' || name === 'map');
@@ -177,7 +191,9 @@ export function createAnnealSession(options: AnnealSessionOptions) {
     /** Asks to restart with another of the three examples, with its own rule, settings and seed. */
     requestExample(problem: AnnealSetup['problem']) {
       if (problem === run.setup.problem) return;
-      const next = exampleSetups[problem];
+      const drawn = keepDrawing();
+      const example = exampleSetups[problem];
+      const next = example.problem === 'datasaurus' && drawn ? { ...example, drawing: drawn.strokes, fit: drawn.fit } : example;
       const defaults = annealDefaults(next);
       core.session.requestReset({ setup: next, seed: defaults.seed, params: defaults.params, changed: ['problem'] });
     },

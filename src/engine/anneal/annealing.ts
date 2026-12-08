@@ -45,7 +45,7 @@ export interface AnnealParams {
   readonly stop: { readonly generationLimit: number };
 }
 
-export const annealLimits = { movesPerBlock: 1000, blocks: 2000, warnMoves: 1_000_000 } as const;
+export const annealLimits = { movesPerBlock: 1000, blocks: 2000, warnMoves: 1_000_000, drawingPoints: 600 } as const;
 
 /** Taken and better, equal or worse; refused by the rule; or passed by the rule and refused by the statistics. */
 export type MoveOutcome = 'better' | 'equal' | 'worse' | 'refused' | 'stats';
