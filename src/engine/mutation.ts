@@ -1,6 +1,7 @@
 import { edgeKey, tourEdgeSet, type Chromosome, type Gene } from './chromosome';
 import type { Bounds } from './problem';
 import type { Rng } from '../run/rng';
+import { applyTourMove, drawTourMove } from './tour-move';
 
 export type MutationMode = 'per-gene' | 'per-individual';
 
@@ -179,22 +180,9 @@ function mutatePermutations(offspring: readonly MutationInput[], config: Mutatio
     let after: Gene[] = [...before];
     let move: NonNullable<MutationEvent['move']> | undefined;
     if (mutates) {
-      const r1 = rng.next();
-      const r2 = rng.next();
-      const i = Math.floor(r1 * n);
-      const k = Math.floor(r2 * (n - 1));
-      const j = k < i ? k : k + 1;
-      const [first, second] = kind === 'insertion' ? [i, j] : i < j ? [i, j] : [j, i];
-      move = { kind, first, second, r: [r1, r2] };
-      if (kind === 'swap') {
-        after[first] = before[second]!;
-        after[second] = before[first]!;
-      } else if (kind === 'inversion') {
-        after = [...before.slice(0, first), ...before.slice(first, second + 1).reverse(), ...before.slice(second + 1)];
-      } else {
-        const [city] = after.splice(first, 1);
-        after.splice(second, 0, city!);
-      }
+      const drawn = drawTourMove(kind, n, rng);
+      move = { kind, ...drawn };
+      after = applyTourMove(before, kind, drawn.first, drawn.second);
     }
     const flipped = before.flatMap((city, p) => (city !== after[p] ? [p + 1] : []));
     mutated.push({ offspring: input.offspring, chromosome: after, flipped });
