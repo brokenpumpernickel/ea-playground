@@ -1466,9 +1466,30 @@ svg.ringlayer .nicheLabel { font-size:13px; font-weight:700; fill:#fff; stroke:r
 .sa-frame .shape { fill:none; stroke:var(--flip); stroke-width:1.5; stroke-linecap:round; opacity:.55; }
 .sa-frame .pt { fill:var(--ink); }
 .sa-frame .road { fill:none; stroke:var(--ink); stroke-width:1; }
-.sa-frame .field { fill:var(--wash); stroke:var(--axis); }
-.sa-frame .walker { fill:var(--acc); }
+.sa-frame .walker { fill:#ff7a1a; stroke:#111; stroke-width:2; }
 .sa-frame .when { font-weight:700; white-space:nowrap; }
 .sa-frame .what { color:var(--ink2); font-variant-numeric:tabular-nums; }
 .projector .sa-frame { font-size:16px; }
 .projector .sa-series .now { stroke-width:4.5; }
+.sa-land { display:flex; gap:8px; padding:4px 8px 0; }
+.sa-land figure { margin:0; }
+.sa-land figcaption { font-size:15px; font-weight:600; line-height:1.2; }
+.sa-land figcaption i { font-weight:400; color:var(--ink2); }
+.sa-cards { display:grid; grid-template-columns:1.25fr 1fr 1fr 1.6fr; gap:8px; padding:6px 10px 0; color:var(--ink2); }
+.sa-cards .sa-stat .v { font-size:23px; white-space:nowrap; }
+.sa-cards .sa-stat.under .v { font-size:16px; line-height:1.75; }
+.sa-cards .sa-stat .n { white-space:nowrap; }
+.sa-note { margin:5px 12px 0; font-size:15px; color:var(--ink2); }
+.projector .sa-note, .projector .sa-land figcaption { font-size:16px; }
+.sa-walk .dot { fill:#fff; stroke:#111; stroke-width:1; }
+.sa-walk .halo { fill:none; stroke:rgba(0,0,0,.75); stroke-width:5; }
+.sa-walk .trail { fill:none; stroke:#fff; stroke-width:2; }
+.sa-walk .move { stroke:#ff9d5c; stroke-width:2.6; }
+.sa-walk .move.open, .sa-walk .move.refused { stroke-dasharray:6 4; }
+.sa-walk .best { fill:#fff; stroke:#111; stroke-width:2; }
+.sa-walk .walker { fill:#ff7a1a; stroke:#111; stroke-width:2.5; }
+.sa-walk .proposed { fill:none; stroke:#ff9d5c; stroke-width:3; stroke-dasharray:4 3; }
+.sa-walk .proposed.halo { stroke:rgba(0,0,0,.75); stroke-width:5.5; stroke-dasharray:none; }
+.sa-walk .cross { fill:none; stroke:#ff9d5c; stroke-width:3; }
+.sa-walk .hidden { opacity:.45; stroke-dasharray:3 3; }
+.sa-walk text { font-size:13px; font-weight:700; fill:#fff; stroke:rgba(0,0,0,.8); stroke-width:3; paint-order:stroke; }

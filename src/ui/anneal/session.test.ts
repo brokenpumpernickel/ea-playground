@@ -11,13 +11,16 @@ import type { SessionStart } from '../session-start';
 import { createAnnealSession } from './session.svelte';
 import { phasesOf } from './words';
 
-const anneal = () => {
+const setup = { problem: 'datasaurus', target: 'star', start: 'dino', fit: true, drawing: [] } as const;
+const peaks = { problem: 'landscape', function: 'two-peaks' } as const;
+/** A session on the Datasaurus, unless `fresh`: then the one the menu opens. */
+const anneal = (fresh = false) => {
   const switches: SessionStart[] = [];
   const scheduler = createFakeScheduler();
-  const session = createAnnealSession({ scheduler, drawSeed: () => 777, onSwitch: (start) => switches.push(start) });
+  const config = fresh ? undefined : { setup, params: annealDefaults(setup).params, seed: 1 };
+  const session = createAnnealSession({ scheduler, drawSeed: () => 777, onSwitch: (start) => switches.push(start), ...(config ? { config } : {}) });
   return { session, scheduler, switches };
 };
-const setup = { problem: 'datasaurus', target: 'star', start: 'dino', fit: true, drawing: [] } as const;
 /** The same run as the session's, to check it against. */
 const reference = () => createRun(annealAlgorithm, { setup, params: annealDefaults(setup).params, seed: 1 });
 
@@ -61,8 +64,54 @@ describe("a move's steps", () => {
   });
 });
 
+describe('the three examples', () => {
+  test('begin with the walker on two peaks', () => {
+    const { session } = anneal(true);
+    expect(session.run.setup).toEqual(peaks);
+    expect(session.seed).toBe(7);
+    expect(session.parameters).toEqual(annealDefaults(peaks).params);
+    expect(session.brand.chip).toBe('Landscape');
+    expect(session.words.cycleButton).toBe('20 moves');
+    expect(session.heading).toEqual({ title: 'Block 0 of 100', detail: 'the start · T = 0.3' });
+    expect(session.positionText).toBe('Block 0, the starting place');
+    expect(session.stages.map(([, label]) => label)).toEqual(['Propose', 'Judge', 'Apply']);
+  });
+
+  test('are chosen in the panel, each starting with its own rule, settings and seed', () => {
+    const { session } = anneal(true);
+    session.setRule('greedy');
+    session.stepGeneration();
+    session.requestExample('landscape'); // the one running: nothing to ask
+    expect(session.pendingReset).toBeUndefined();
+    session.requestExample('datasaurus');
+    expect(session.resetNotice).toBe('Changing the example restarts the run from block 0 and discards the 1 recorded block (1).');
+    session.confirmReset();
+    expect(session.run.setup).toEqual(setup);
+    expect(session.seed).toBe(1);
+    // the Datasaurus starts with the paper's rule, whatever was chosen before
+    expect(session.parameters).toEqual(annealDefaults(setup).params);
+    expect(session.parameters.rule).toBe('fixed');
+    session.requestExample('landscape');
+    session.confirmReset();
+    expect(session.run.setup).toEqual(peaks);
+    expect(session.seed).toBe(7);
+  });
+
+  test('give another function its own temperatures, step and length, with the same seed', () => {
+    const { session } = anneal(true);
+    session.newSeed();
+    session.setRule('fixed');
+    const rastrigin = { problem: 'landscape', function: 'rastrigin' } as const;
+    session.requestSetup(rastrigin);
+    expect(session.resetNotice).toMatch(/^Changing the function restarts/);
+    session.confirmReset();
+    expect(session.seed).toBe(777);
+    expect(session.parameters).toEqual({ ...annealDefaults(rastrigin).params, rule: 'fixed' });
+  });
+});
+
 describe('the annealing session', () => {
-  test('starts with the Datasaurus and names itself', () => {
+  test('names itself and what it shows', () => {
     const { session } = anneal();
     expect(session.seed).toBe(1);
     expect(session.brand).toEqual({ id: 'anneal', name: 'Simulated annealing', logo: 'T↓', subtitle: 'Move the points into a shape, keep the statistics', chip: 'Datasaurus' });

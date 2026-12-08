@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { drawHeatmap, heatLayout, pixelOf } from './heatmap-draw';
+  import type { Snippet } from 'svelte';
+  import { drawHeatmap, heatLayout, pixelOf, pointAt } from './heatmap-draw';
   import { heatUnit, plotUnit } from './heat-zoom';
   import { panBy, wholeView, zoomAbout, zoomBy, type MapView } from './map-zoom';
   import { canvasSize } from './landscape-canvas';
@@ -25,7 +26,9 @@
     view,
     onview,
     ring,
-  }: { ring?: { x: number; y: number; sigma: number; id: number } | undefined; info: LandscapeInfo; region: Region; zoomed?: boolean; width?: number; height?: number; marks?: MarksModel | undefined; selectedId?: number | undefined; onselect?: (id: number | undefined) => void; view?: MapView | undefined; onview?: (view: MapView) => void } = $props();
+    overlay,
+    onhover,
+  }: { /** Drawn over the plot (and clipped to it) with the plot's own mapping. */ overlay?: Snippet<[(p: { x: number; y: number }) => { px: number; py: number }]> | undefined; /** The point of the plane under the pointer. */ onhover?: ((point: { x: number; y: number } | undefined) => void) | undefined; ring?: { x: number; y: number; sigma: number; id: number } | undefined; info: LandscapeInfo; region: Region; zoomed?: boolean; width?: number; height?: number; marks?: MarksModel | undefined; selectedId?: number | undefined; onselect?: (id: number | undefined) => void; view?: MapView | undefined; onview?: (view: MapView) => void } = $props();
 
   let canvas: HTMLCanvasElement | undefined = $state();
   const layout = $derived(heatLayout(width, height));
@@ -45,10 +48,17 @@
   // the wheel zooms about the pointer, a drag moves the picture, a double-click returns to the region the buttons chose; the view is
   // in units of the plot (see heat-zoom.ts), so it means the same part of the picture at any size
   const current = $derived(view ?? wholeView(heatUnit));
-  const unitAt = (clientX: number, clientY: number): [number, number] => {
+  const canvasAt = (clientX: number, clientY: number): [number, number] => {
     const r = canvas!.getBoundingClientRect();
     const k = r.width / canvas!.offsetWidth;
-    return plotUnit(layout, (clientX - r.left) / k - canvas!.clientLeft, (clientY - r.top) / k - canvas!.clientTop);
+    return [(clientX - r.left) / k - canvas!.clientLeft, (clientY - r.top) / k - canvas!.clientTop];
+  };
+  const unitAt = (clientX: number, clientY: number): [number, number] => plotUnit(layout, ...canvasAt(clientX, clientY));
+  const hover = (event: PointerEvent) => {
+    if (!onhover || !canvas) return;
+    const [px, py] = canvasAt(event.clientX, event.clientY);
+    const inside = px >= layout.L && px <= layout.R && py >= layout.T && py <= layout.B;
+    onhover(inside ? pointAt(layout, region, px, py) : undefined);
   };
   const wheel = (wrap: HTMLElement) => {
     const on = (event: WheelEvent) => {
@@ -68,6 +78,7 @@
     dragging = false;
   };
   const move = (event: PointerEvent) => {
+    hover(event);
     if (!from || !canvas || !onview) return;
     if (!dragging) {
       if (Math.hypot(event.clientX - from.x, event.clientY - from.y) < 4) return;
@@ -120,7 +131,7 @@
   });
 </script>
 
-<div class="heatwrap" class:zoomed={view !== undefined} role="img" aria-label={sentence} {@attach wheel} onpointerdown={down} onpointermove={move} onpointerup={end} onpointercancel={end} ondblclick={() => onview?.(wholeView(heatUnit))} onkeydowncapture={keydown}>
+<div class="heatwrap" class:zoomed={view !== undefined} role="img" aria-label={sentence} {@attach wheel} onpointerdown={down} onpointermove={move} onpointerup={end} onpointercancel={end} onpointerleave={() => onhover?.(undefined)} ondblclick={() => onview?.(wholeView(heatUnit))} onkeydowncapture={keydown}>
   <canvas
     bind:this={canvas}
     class="heat"
@@ -140,6 +151,12 @@
         <ellipse class="nicheRing" cx={ringShape.cx} cy={ringShape.cy} rx={ringShape.rx} ry={ringShape.ry} data-testid="niche-ring" data-id={ring.id} data-sigma={ring.sigma} data-cx={ringShape.cx} data-cy={ringShape.cy} data-rx={ringShape.rx} data-ry={ringShape.ry} />
         <text class="nicheLabel" x={ringShape.cx} y={ringShape.cy - ringShape.ry - 5} text-anchor="middle" data-testid="niche-label">σ = {ring.sigma}</text>
       </g>
+    </svg>
+  {/if}
+  {#if overlay}
+    <svg class="marks" {width} {height} viewBox="0 0 {width} {height}" aria-hidden="true" data-testid="heat-overlay">
+      <defs><clipPath id="heat-overlay-clip"><rect x={layout.L} y={layout.T} width={layout.R - layout.L} height={layout.B - layout.T} /></clipPath></defs>
+      <g clip-path="url(#heat-overlay-clip)">{@render overlay((p) => pixelOf(layout, region, p.x, p.y))}</g>
     </svg>
   {/if}
   {#if marks}<MarkerLayer {drawn} {width} {height} {selectedId} {onselect} keyboard keyLabel="Individuals on the heatmap. Left and right arrows select the previous or next individual, Escape clears the selection." testid="heat-marks" />{/if}

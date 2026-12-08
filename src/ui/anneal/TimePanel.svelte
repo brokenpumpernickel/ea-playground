@@ -1,7 +1,9 @@
 <script lang="ts">
-  import { landscapeFunctionInfo, saurusBounds, targetOf, tspInstance, type AnnealSolution } from '../../engine';
+  import { saurusBounds, targetOf, tspInstance, type AnnealSolution } from '../../engine';
+  import { colourAt } from '../landscape-grid';
   import type { AnnealSession } from './session.svelte';
   import { nearestBlock, timeView } from './time-model';
+  import { landscapeOf } from './walker-model';
   import { count, sig } from './words';
 
   let { session }: { session: AnnealSession } = $props();
@@ -59,7 +61,25 @@
     return coordinates.map(([x, y]) => [within(x, x0, x0 + size), SIDE - within(y, y0, y0 + size)] as const);
   });
   const route = (solution: AnnealSolution) => (solution.kind === 'tour' ? `${solution.tour.map((city, k) => `${k ? 'L' : 'M'}${cities[city]![0].toFixed(1)},${cities[city]![1].toFixed(1)}`).join('')}Z` : '');
-  const bounds = $derived(shown.setup.problem === 'landscape' ? landscapeFunctionInfo[shown.setup.function].bounds : { lo: 0, hi: 1 });
+  const bounds = $derived(shown.setup.problem === 'landscape' ? landscapeOf(shown.setup.function).bounds : { lo: 0, hi: 1 });
+  /** The function as a small picture, painted once for each function. */
+  const field = $derived.by(() => {
+    if (shown.setup.problem !== 'landscape') return '';
+    const info = landscapeOf(shown.setup.function);
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = SIDE;
+    const context = canvas.getContext('2d')!;
+    const image = context.createImageData(SIDE, SIDE);
+    const at = (pixel: number) => info.bounds.lo + ((pixel - 3) / (SIDE - 6)) * (info.bounds.hi - info.bounds.lo);
+    for (let py = 0; py < SIDE; py++) {
+      for (let px = 0; px < SIDE; px++) {
+        const [r, g, b] = colourAt(info.fitnessAt(at(px), at(SIDE - py)), info.fitnessRange.min, info.fitnessRange.max);
+        image.data.set([r, g, b, 255], 4 * (py * SIDE + px));
+      }
+    }
+    context.putImageData(image, 0, 0);
+    return canvas.toDataURL();
+  });
 </script>
 
 <section class="panel sa-time" aria-labelledby="sa-time-title">
@@ -110,7 +130,7 @@
             {:else if picture.solution.kind === 'tour'}
               <path class="road" d={route(picture.solution)} />
             {:else}
-              <rect class="field" x="2" y="2" width={SIDE - 4} height={SIDE - 4} />
+              <image href={field} width={SIDE} height={SIDE} />
               <circle class="walker" cx={within(picture.solution.at[0], bounds.lo, bounds.hi)} cy={SIDE - within(picture.solution.at[1], bounds.lo, bounds.hi)} r="5" />
             {/if}
           </svg>

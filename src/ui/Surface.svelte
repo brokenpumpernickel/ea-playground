@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import { canvasSize } from './landscape-canvas';
   import { drawSurface } from './surface-draw';
   import { layoutMarks, type DrawnMarks, type MarksModel } from './landscape-marks';
@@ -19,7 +20,8 @@
     marks,
     selectedId,
     onselect,
-  }: { info: LandscapeInfo; view?: SurfaceView; width?: number; height?: number; marks?: MarksModel | undefined; selectedId?: number | undefined; onselect?: (id: number | undefined) => void } = $props();
+    overlay,
+  }: { /** Drawn over the surface, standing on it; `hidden` says a ridge is in the way. */ overlay?: Snippet<[(p: { x: number; y: number }) => { px: number; py: number; hidden: boolean }]> | undefined; info: LandscapeInfo; view?: SurfaceView; width?: number; height?: number; marks?: MarksModel | undefined; selectedId?: number | undefined; onselect?: (id: number | undefined) => void } = $props();
 
   const mesh = $derived(surfaceMesh(info, view, width, height));
   // the population stands on the surface at its fitness (a hair above it), and a mark behind a ridge is drawn as a dashed ring
@@ -40,6 +42,16 @@
         return isHidden(mesh, ids, p, q.px, q.py);
       },
     });
+  });
+
+  const standing = $derived.by(() => {
+    if (!overlay) return undefined;
+    const ids = rasterise(mesh);
+    const lift = (mesh.fmax - mesh.fmin) * 0.012;
+    return (p: { x: number; y: number }) => {
+      const q = mesh.project(p.x, p.y, info.fitnessAt(p.x, p.y) + lift);
+      return { px: q.sx, py: q.sy, hidden: isHidden(mesh, ids, p, q.sx, q.sy) };
+    };
   });
 
   let canvas: HTMLCanvasElement | undefined = $state();
@@ -129,6 +141,9 @@
       data-az={view.az}
       data-el={view.el}
     ></canvas>
+    {#if overlay && standing}
+      <svg class="marks" {width} {height} viewBox="0 0 {width} {height}" aria-hidden="true" data-testid="surface-overlay">{@render overlay(standing)}</svg>
+    {/if}
     {#if marks}<MarkerLayer {drawn} {width} {height} {selectedId} {onselect} testid="surface-marks" />{/if}
   </div>
 </div>

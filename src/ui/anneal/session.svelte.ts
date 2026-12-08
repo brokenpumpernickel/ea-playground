@@ -3,6 +3,7 @@ import {
   annealDefaults,
   blockTemperature,
   replayBlock,
+  tspAnnealDefaultMap,
   type AnnealEvent,
   type AnnealParams,
   type AnnealRule,
@@ -20,7 +21,13 @@ import { annealBrand, annealWords, count, phasesOf, startNameOf, temperatureText
 
 export type AnnealRun = Run<AnnealSetup, AnnealParams, AnnealState, AnnealEvent>;
 
-export const annealDefaultSetup: AnnealSetup = { problem: 'datasaurus', target: 'star', start: 'dino', fit: true, drawing: [] };
+/** What each example starts with. The menu opens the landscape: one walker is the easiest to follow. */
+export const exampleSetups: Record<AnnealSetup['problem'], AnnealSetup> = {
+  landscape: { problem: 'landscape', function: 'two-peaks' },
+  datasaurus: { problem: 'datasaurus', target: 'star', start: 'dino', fit: true, drawing: [] },
+  tsp: { problem: 'tsp', map: tspAnnealDefaultMap },
+};
+export const annealDefaultSetup = exampleSetups.landscape;
 
 export interface AnnealSessionOptions extends CoreOptions {
   seed?: number;
@@ -150,11 +157,24 @@ export function createAnnealSession(options: AnnealSessionOptions) {
       core.session.changeParameters({ ...run.parameters, rule });
     },
 
-    /** Asks to restart with another setup of the same example; the parameters and the seed stay. */
+    /**
+     * Asks to restart with another setup of the same example, keeping the seed. Another function or map comes with its
+     * own temperatures, step and length (they are in its units); another target or start keeps the parameters.
+     */
     requestSetup(next: AnnealSetup) {
       const changed = annealAlgorithm.setupDifferences(run.setup, next);
       if (changed.length === 0) return;
-      core.session.requestReset({ setup: next, seed: run.seed, params: run.parameters, changed });
+      const rescaled = changed.some((name) => name === 'function' || name === 'map');
+      const params = rescaled ? { ...annealDefaults(next).params, rule: run.parameters.rule } : run.parameters;
+      core.session.requestReset({ setup: next, seed: run.seed, params, changed });
+    },
+
+    /** Asks to restart with another of the three examples, with its own rule, settings and seed. */
+    requestExample(problem: AnnealSetup['problem']) {
+      if (problem === run.setup.problem) return;
+      const next = exampleSetups[problem];
+      const defaults = annealDefaults(next);
+      core.session.requestReset({ setup: next, seed: defaults.seed, params: defaults.params, changed: ['problem'] });
     },
 
     /** Asks to leave for another algorithm or problem; held until confirmed. */

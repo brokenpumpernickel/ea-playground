@@ -1,5 +1,6 @@
 <script lang="ts">
   import { dinoLicence, saurusBounds, shapeIds, shapeName, type Segment, type XY } from '../../engine';
+  import ExampleSelect from './ExampleSelect.svelte';
   import { saurusView } from './saurus-model';
   import type { AnnealSession } from './session.svelte';
 
@@ -32,6 +33,7 @@
     <div class="ph">
       <h2 id="sa-solution-title">The data</h2>
       <div class="sa-controls">
+        <ExampleSelect {session} />
         <label>Target
           <select data-testid="sa-target" value={setup.target} onchange={(e) => choose(e, setup.target, (target) => session.requestSetup({ ...setup, target: target as typeof setup.target }))}>
             {#each shapeIds as id (id)}<option value={id}>{shapeName(id)}</option>{/each}
