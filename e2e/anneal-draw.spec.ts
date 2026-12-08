@@ -173,4 +173,11 @@ test('fits the panel with every warning at projector size', async ({ page }) => 
   expect(notes[0]).toBeLessThanOrEqual(notes[1]!);
   const last = (await page.getByTestId('sa-drawnotes').locator('p').last().boundingBox())!;
   expect(last.y + last.height).toBeLessThanOrEqual(panel.y + panel.height - 2);
+
+  // fitted, the line about fitting is there instead of the one about place and size, and fits too
+  await page.getByRole('checkbox', { name: 'Fit it to the statistics' }).check();
+  await stroke(page, [[10, 10], [90, 90]]);
+  await expect(page.getByTestId('sa-drawnotes').locator('p')).toHaveText([/^Fitting matches the data’s average and spread/, /correlation/, /Too slanted/]);
+  const fitted = (await page.getByTestId('sa-drawnotes').locator('p').last().boundingBox())!;
+  expect(fitted.y + fitted.height).toBeLessThanOrEqual(panel.y + panel.height - 2);
 });

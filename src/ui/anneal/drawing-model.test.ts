@@ -75,10 +75,17 @@ describe('what the drawing will be', () => {
     expect(view.notes).toEqual(['Dotted: what you draw. Thick orange: what the points will aim for.']);
   });
 
+  const fitting = 'Fitting matches the data’s average and spread, not its height or width.';
+
+  test('says what fitting matches, while the box is ticked', () => {
+    expect(drawingView(drawn(square)).notes[0]).toBe(fitting);
+    expect(drawingView({ ...drawn(square), fit: false }).notes).not.toContain(fitting);
+  });
+
   test('warns of a slant the data cannot have', () => {
-    expect(drawingView(drawn(square)).notes).toEqual([`Your shape’s correlation is 0.00; the data’s is −0.06.`]);
+    expect(drawingView(drawn(square)).notes).toEqual([fitting, `Your shape’s correlation is 0.00; the data’s is −0.06.`]);
     const slope = drawingView(drawn([[10, 10], [90, 90]]));
-    expect(slope.notes).toEqual([`Your shape’s correlation is 1.00; the data’s is −0.06.`, 'Too slanted for these statistics: expect points that miss it.']);
+    expect(slope.notes).toEqual([fitting, `Your shape’s correlation is 1.00; the data’s is −0.06.`, 'Too slanted for these statistics: expect points that miss it.']);
   });
 
   test('warns that an unfitted shape in the wrong place will not be reached', () => {

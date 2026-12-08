@@ -74,6 +74,7 @@ export function drawingView(draft: Draft): DrawingView {
     const spread = spreadAlong(asDrawn);
     const have = statisticsOf(spread.length > 1 ? spread : [spread[0]!, spread[0]!]);
     const r = Number.isFinite(have[4]) ? have[4] : 0;
+    if (draft.fit) notes.push('Fitting matches the data’s average and spread, not its height or width.');
     notes.push(`Your shape’s correlation is ${fixed(r)}; the data’s is ${fixed(dinoStatistics[4])}.`);
     if (Math.abs(r - dinoStatistics[4]) > 0.25) notes.push('Too slanted for these statistics: expect points that miss it.');
     if (!draft.fit && ([0, 1, 2, 3] as const).some((k) => Math.abs(have[k] - dinoStatistics[k]) > 5))
