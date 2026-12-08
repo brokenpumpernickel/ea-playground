@@ -3,6 +3,7 @@
   import { annealAlgorithm, coolingCurves, landscapeFunctionInfo, landscapeFunctions, shapeIds, shapeName, tspCatalogue, type CoolingCurve, type TourMoveKind } from '../../engine';
   import DrawerRow from '../DrawerRow.svelte';
   import ShareLink from '../ShareLink.svelte';
+  import CoolingEquation from './CoolingEquation.svelte';
   import { annealDraftOf, choose, chooseRule, paramFields, rescales, resetChanges, toAnnealParams, toAnnealSetup, validateAnnealDraft, type AnnealDraft } from './drawer-model';
   import { presets } from './presets';
   import type { AnnealSession } from './session.svelte';
@@ -221,7 +222,8 @@
           {#each coolingCurves as curve (curve)}<option value={curve}>{curveNames[curve]}</option>{/each}
         </select>
       </DrawerRow>
-      <DrawerRow label="Start {heat}" id="sa-d-start-heat" error={heatError('start')} pending={heatWas('start')} help={draft.rule === 'fixed' ? 'A probability, from 0 to 1.' : `At this temperature a move worse by this much (${unit}) is still taken 37% of the time.`}>
+      <CoolingEquation curve={cooling.curve} />
+      <DrawerRow label="Start {heat}"id="sa-d-start-heat" error={heatError('start')} pending={heatWas('start')} help={draft.rule === 'fixed' ? 'A probability, from 0 to 1.' : `At this temperature a move worse by this much (${unit}) is still taken 37% of the time.`}>
         <input id="sa-d-start-heat" type="text" inputmode="decimal" value={cooling.start} oninput={(e) => cool({ start: e.currentTarget.value })} onchange={commit} aria-invalid={heatError('start') ? 'true' : undefined} aria-describedby={heatError('start') ? 'sa-d-start-heat-error' : 'sa-d-start-heat-help'} />
       </DrawerRow>
       <DrawerRow label="End {heat}" id="sa-d-end-heat" error={heatError('end')} pending={heatWas('end')}>

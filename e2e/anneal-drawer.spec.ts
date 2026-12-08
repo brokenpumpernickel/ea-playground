@@ -52,6 +52,20 @@ test('marks the temperature that waits for the next block', async ({ page }) => 
   await expect(page.locator('#gen')).toContainText('T = 0.3');
 });
 
+test('writes out the equation of the chosen cooling curve', async ({ page }) => {
+  await openAnneal(page, 'landscape');
+  await openDrawer(page);
+  const equation = page.getByTestId('sa-equation');
+  await expect(equation.locator('sup')).toHaveText('u'); // geometric: a power of u
+  await field(page, /^Cooling curve/).selectOption('smooth');
+  await expect(equation).toContainText('2u² if u < ½');
+  await field(page, /^Cooling curve/).selectOption('constant');
+  await expect(equation).toContainText('The end value is not used.');
+  // no temperature, no equation
+  await field(page, /^Acceptance rule/).selectOption('greedy');
+  await expect(equation).toHaveCount(0);
+});
+
 test('follows a change made on the screen', async ({ page }) => {
   await openAnneal(page, 'tsp');
   await openDrawer(page);

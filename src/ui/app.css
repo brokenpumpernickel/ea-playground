@@ -690,6 +690,16 @@ table:has(.itemhdr) thead th:first-child { vertical-align:top; }
 /* the trap's definition under its setup fields in the drawer */
 #drawer .trapdef { margin:8px 0; padding:8px 12px; border:2px dashed var(--ink2); border-radius:10px; font-size:16px; line-height:1.3; }
 
+/* the chosen cooling curve, written out under its list in the annealing drawer */
+#drawer .sa-equation { margin:4px 0 6px; padding:6px 12px; border:2px dashed var(--ink2); border-radius:10px; }
+#drawer .sa-equation p { margin:0; line-height:1.4; }
+#drawer .sa-equation .eq { font-size:20px; color:var(--ink); }
+#drawer .sa-equation .where { font-size:16px; line-height:1.3; color:var(--ink2); }
+.projector #drawer .sa-equation .eq { font-size:22px; }
+.projector #drawer .sa-equation .where { font-size:18px; }
+/* a raised or lowered letter must not push the lines apart */
+#drawer .sa-equation sub, #drawer .sa-equation sup { font-size:.72em; line-height:0; }
+
 /* ---------- the trap: chromosomes made of blocks ---------- */
 .bits.blocked { gap:var(--bg); flex-wrap:wrap; padding-top:6px; }
 .bits.blocked .bit { width:var(--bw); height:var(--bh); font-size:var(--bf); border-radius:6px; }
