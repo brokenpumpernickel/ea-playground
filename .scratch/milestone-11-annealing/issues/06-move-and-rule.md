@@ -31,3 +31,5 @@ Built the two panels beside the data.
 - The panel title wrapped onto two lines.
 
 **Checked**: unit 2,639 passed (156 files); e2e 1,168 passed, 59 skipped; `npm run check` 0 errors; 30 mutations of the two models, none survive.
+
+One departure from the ticket: it put the rule list in the transport. It sits in the head of the rule panel instead, beside what it changes, and the shared transport stays as it is.

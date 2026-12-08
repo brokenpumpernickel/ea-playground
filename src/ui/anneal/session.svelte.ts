@@ -140,6 +140,12 @@ export function createAnnealSession(options: AnnealSessionOptions) {
       return names.filter(([key]) => differs(key)).map(([, name]) => name);
     },
 
+    /** Goes to the end of a recorded block. */
+    goToBlock(block: number) {
+      const stages = run.layout(block);
+      core.session.scrubTo({ cycle: block, stage: stages.length - 1, micro: stages[stages.length - 1]!.micros });
+    },
+
     setRule(rule: AnnealRule) {
       core.session.changeParameters({ ...run.parameters, rule });
     },

@@ -1453,3 +1453,22 @@ svg.ringlayer .nicheLabel { font-size:13px; font-weight:700; fill:#fff; stroke:r
 .o-worse { background:var(--acc); fill:var(--acc); }
 .o-refused { background:var(--axis); fill:var(--axis); }
 .o-stats { background:var(--flip); fill:var(--flip); }
+.sa-time { left:8px; top:762px; width:1904px; height:244px; }
+.sa-time .ph { padding-top:6px; padding-bottom:0; }
+.sa-timebody { display:flex; gap:12px; padding:2px 10px 0; align-items:flex-start; }
+.sa-series { flex:none; margin:0; cursor:pointer; }
+.sa-series .now { fill:none; stroke:var(--s1); stroke-width:3; }
+.sa-series .best { fill:none; stroke:var(--ink); stroke-width:2; stroke-dasharray:6 4; }
+.sa-series .known { stroke:var(--good); stroke-width:2; stroke-dasharray:2 4; }
+.sa-film { flex:1; min-width:0; display:flex; gap:7px; justify-content:flex-end; }
+.sa-frame { width:118px; padding:3px 0 4px; display:flex; flex-direction:column; align-items:center; background:var(--surface); border:2px solid var(--axis); border-radius:10px; color:var(--ink); font:inherit; font-size:15px; line-height:1.25; cursor:pointer; }
+.sa-frame.cur { border-color:var(--acc); border-width:4px; padding:1px 0 2px; width:118px; }
+.sa-frame .shape { fill:none; stroke:var(--flip); stroke-width:1.5; stroke-linecap:round; opacity:.55; }
+.sa-frame .pt { fill:var(--ink); }
+.sa-frame .road { fill:none; stroke:var(--ink); stroke-width:1; }
+.sa-frame .field { fill:var(--wash); stroke:var(--axis); }
+.sa-frame .walker { fill:var(--acc); }
+.sa-frame .when { font-weight:700; white-space:nowrap; }
+.sa-frame .what { color:var(--ink2); font-variant-numeric:tabular-nums; }
+.projector .sa-frame { font-size:16px; }
+.projector .sa-series .now { stroke-width:4.5; }
