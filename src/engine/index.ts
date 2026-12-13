@@ -155,3 +155,4 @@ export { crowdingReplacement, crowdingSelect, type CrowdingDrawEvent, type Crowd
 export * from './cgp';
 export * from './anneal';
 export { applyTourMove, drawTourMove, type TourMoveKind } from './tour-move';
+export * from './aco';
