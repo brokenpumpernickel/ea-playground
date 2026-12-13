@@ -14,7 +14,7 @@ import type { Preset } from './presets';
 import { configOf, type RunConfig } from './run-config';
 import { plotModel, type PlotModel } from './plot-models';
 import { populationTable, type PopulationTable } from './population';
-import { acoMenuEntry, annealMenuEntry, cgpMenuEntry, menuName } from './menu';
+import { acoMenuEntry, annealMenuEntry, cgpMenuEntry, menuName, psoMenuEntry } from './menu';
 import { startFor } from './menu-start';
 import { stageTitle } from './describe';
 import { createSessionCore, extend, type CoreOptions, type PendingChange as Change, type ResetRequest } from './session-core.svelte';
@@ -197,7 +197,7 @@ export function createSession(options: SessionOptions) {
     },
     /** Asks to switch to another problem: a reset, with the problem's own defaults, held until confirmed. */
     requestProblemSwitch(id: string) {
-      if (id === cgpMenuEntry.id || id === annealMenuEntry.id || id === acoMenuEntry.id) {
+      if (id === cgpMenuEntry.id || id === annealMenuEntry.id || id === acoMenuEntry.id || id === psoMenuEntry.id) {
         // another algorithm: this run is left as it is, and the app builds a new session
         core.session.requestReset({ setup: run.setup, seed: run.seed, params: run.parameters, changed: [], problem: { id, options: undefined }, leaveFor: startFor(id)! });
         return;

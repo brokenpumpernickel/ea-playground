@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "problem": "pso",
+  "name": "Himmelblau: the ring",
+  "lesson": "Himmelblau has four equally good minima. A ring can hold several at once; the swarm gathers on one.",
+  "lookFor": "In seed 1 the personal bests lie on all four minima at iteration 20, and still at the end. In the middle of seeds 1 to 20 the ring ends holding 3; the swarm holds just one in 18 of the 20. No minimum wins: they are equally good.",
+  "setup": {
+    "function": "himmelblau",
+    "particles": 20,
+    "velocities": "uniform"
+  },
+  "params": {
+    "inertia": 0.7298,
+    "inertiaEnd": 0.4,
+    "fall": false,
+    "c1": 1.49618,
+    "c2": 1.49618,
+    "topology": "ring",
+    "boundary": "absorb",
+    "vmax": 0,
+    "stop": {
+      "generationLimit": 100,
+      "atOptimum": false,
+      "epsilon": 0.89
+    }
+  },
+  "seed": 1
+}

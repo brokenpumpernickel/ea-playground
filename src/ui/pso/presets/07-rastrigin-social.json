@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "problem": "pso",
+  "name": "Rastrigin: social only",
+  "lesson": "With c₁ = 0 a particle forgets its own best and follows only the swarm’s: the swarm collapses onto one place, which may be a hollow.",
+  "lookFor": "In seed 1 the swarm stops in the hollow at (0, −0.995), f = 0.995, not at the centre. 7 of seeds 1 to 20 stop at f = 0.995.",
+  "setup": {
+    "function": "rastrigin",
+    "particles": 20,
+    "velocities": "uniform"
+  },
+  "params": {
+    "inertia": 0.7298,
+    "inertiaEnd": 0.4,
+    "fall": false,
+    "c1": 0,
+    "c2": 1.49618,
+    "topology": "swarm",
+    "boundary": "absorb",
+    "vmax": 0,
+    "stop": {
+      "generationLimit": 100,
+      "atOptimum": false,
+      "epsilon": 0.08070658038767792
+    }
+  },
+  "seed": 1
+}

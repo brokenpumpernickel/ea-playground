@@ -1,9 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { acoAlgorithm, acoDefaults, acoSetupOf, annealAlgorithm, annealDefaults, cgpAlgorithm, cgpDefaultParams, cgpShape, nodesInUse, formatGenes, formatTour, gaAlgorithm, landscapeDefaults, landscapeFunctionInfo, landscapeProblem, metricsOfProblem, trapProblem, tspDefaults, tspProblem, type AnnealSetup, type GaParams, type KnapsackOptions, type LandscapeOptions, type TrapOptions, type TspOptions } from '../src/engine';
+import { acoAlgorithm, acoDefaults, acoSetupOf, psoAlgorithm, psoDefaults, psoSetupOf, type PsoState, annealAlgorithm, annealDefaults, cgpAlgorithm, cgpDefaultParams, cgpShape, nodesInUse, formatGenes, formatTour, gaAlgorithm, landscapeDefaults, landscapeFunctionInfo, landscapeProblem, metricsOfProblem, trapProblem, tspDefaults, tspProblem, type AnnealSetup, type GaParams, type KnapsackOptions, type LandscapeOptions, type TrapOptions, type TspOptions } from '../src/engine';
 import { createRun } from '../src/run';
 import { acoConfigOf } from '../src/ui/aco/link';
+import { psoConfigOf } from '../src/ui/pso/link';
 import { annealConfigOf } from '../src/ui/anneal/link';
 import { fixed, lengthText } from '../src/ui/anneal/words';
 import { cgpConfigOf } from '../src/ui/cgp/link';
@@ -274,5 +275,26 @@ for (const [label, setup, change] of acoLinks) {
     }
     const best = run.snapshot(4).state.best!.value;
     await expect(page.locator('#gen')).toContainText(`best so far ${setup.problem === 'tsp' ? lengthText(best) : `q = ${Number(best.toPrecision(3))}`}`);
+  });
+}
+
+const psoLinks = [
+  ['two peaks, ring, reflecting walls', psoSetupOf('two-peaks'), { topology: 'ring', boundary: 'reflect' }],
+  ['Rastrigin, w falling, flying out with a speed limit', { ...psoSetupOf('rastrigin'), particles: 30, velocities: 'zero' }, { fall: true, boundary: 'fly', vmax: 0.1 }],
+] as const;
+for (const [label, setup, change] of psoLinks) {
+  test(`the published site opens a particle swarm ${label} link as the same run`, async ({ page }) => {
+    const params = { ...psoDefaults(setup).params, ...change };
+    await page.goto(published! + encodeConfig(psoConfigOf(setup, params, 31)));
+    await expect(page.getByTestId('link-notice')).toHaveCount(0);
+    await expect(page.getByTestId('problem-button')).toHaveText(/Particle swarm optimisation/);
+    const run = createRun(psoAlgorithm, { setup, params, seed: 31 });
+    for (let g = 1; g <= 4; g++) {
+      await page.keyboard.press('g');
+      run.forwardCycle();
+    }
+    const fitness = (run.snapshot(4).state as PsoState).best.fitness;
+    const f = landscapeFunctionInfo[setup.function].goal === 'minimise' ? -fitness : fitness;
+    await expect(page.locator('#gen')).toContainText(`best so far f = ${String(Number(f.toPrecision(3))).replace('-', '−')}`);
   });
 }

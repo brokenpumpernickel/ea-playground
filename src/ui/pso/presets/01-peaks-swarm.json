@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "problem": "pso",
+  "name": "Two peaks: the standard swarm",
+  "lesson": "With Clerc’s settings the swarm settles quickly, and it settles where it first gathered: here on the broad hill, not on the narrow one.",
+  "lookFor": "In seed 1 the best so far is f = 0.6, on the broad hill, and the spread falls to 0.001: the swarm has stopped searching. Only 5 of seeds 1 to 20 find the narrow hill, f = 1.",
+  "setup": {
+    "function": "two-peaks",
+    "particles": 20,
+    "velocities": "uniform"
+  },
+  "params": {
+    "inertia": 0.7298,
+    "inertiaEnd": 0.4,
+    "fall": false,
+    "c1": 1.49618,
+    "c2": 1.49618,
+    "topology": "swarm",
+    "boundary": "absorb",
+    "vmax": 0,
+    "stop": {
+      "generationLimit": 100,
+      "atOptimum": false,
+      "epsilon": 0.0010003112095324164
+    }
+  },
+  "seed": 1
+}

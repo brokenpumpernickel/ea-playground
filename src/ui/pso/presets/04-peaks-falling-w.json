@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "problem": "pso",
+  "name": "Two peaks: w falling, c₁ = c₂ = 2",
+  "lesson": "Shi and Eberhart’s setting: w falls from 0.9 to 0.4, so the swarm searches widely first and settles at the end.",
+  "lookFor": "In seed 7 the swarm finds the narrow hill at iteration 68. 8 of seeds 1 to 20 find it; with the usual c₁ = c₂ = 1.49618 the fall gains nothing, 5 of 20, as with a constant w. A run that finds it late has no time left to gather: each of the 8 ends with a spread of 2.11 or more.",
+  "setup": {
+    "function": "two-peaks",
+    "particles": 20,
+    "velocities": "uniform"
+  },
+  "params": {
+    "inertia": 0.9,
+    "inertiaEnd": 0.4,
+    "fall": true,
+    "c1": 2,
+    "c2": 2,
+    "topology": "swarm",
+    "boundary": "absorb",
+    "vmax": 0,
+    "stop": {
+      "generationLimit": 100,
+      "atOptimum": false,
+      "epsilon": 0.0010003112095324164
+    }
+  },
+  "seed": 7
+}

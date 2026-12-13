@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "problem": "pso",
+  "name": "Himmelblau: cognitive only",
+  "lesson": "With c₂ = 0 a particle follows nobody: each searches alone, pulled back only to its own best place.",
+  "lookFor": "Lone searchers stall. In seed 1 only 3 of the 20 personal bests end on a minimum, and the middle one is at f = 11.5. In the middle of seeds 1 to 20 it is 3 too, against 19.5 with the swarm.",
+  "setup": {
+    "function": "himmelblau",
+    "particles": 20,
+    "velocities": "uniform"
+  },
+  "params": {
+    "inertia": 0.7298,
+    "inertiaEnd": 0.4,
+    "fall": false,
+    "c1": 1.49618,
+    "c2": 0,
+    "topology": "swarm",
+    "boundary": "absorb",
+    "vmax": 0,
+    "stop": {
+      "generationLimit": 100,
+      "atOptimum": false,
+      "epsilon": 0.89
+    }
+  },
+  "seed": 1
+}

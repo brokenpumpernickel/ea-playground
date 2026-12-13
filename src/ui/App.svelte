@@ -14,6 +14,9 @@
   import { createAcoSession, type AcoSession } from './aco/session.svelte';
   import AcoDrawer from './aco/AcoDrawer.svelte';
   import AnnealDrawer from './anneal/AnnealDrawer.svelte';
+  import PsoDrawer from './pso/PsoDrawer.svelte';
+  import PsoScreen from './pso/PsoScreen.svelte';
+  import { createPsoSession, type PsoSession } from './pso/session.svelte';
   import AnnealScreen from './anneal/AnnealScreen.svelte';
   import { createAnnealSession, type AnnealSession } from './anneal/session.svelte';
   import CgpDrawer from './cgp/CgpDrawer.svelte';
@@ -50,7 +53,8 @@
     | { readonly kind: 'ga'; readonly session: Session }
     | { readonly kind: 'cgp'; readonly session: CgpSession }
     | { readonly kind: 'anneal'; readonly session: AnnealSession }
-    | { readonly kind: 'aco'; readonly session: AcoSession };
+    | { readonly kind: 'aco'; readonly session: AcoSession }
+    | { readonly kind: 'pso'; readonly session: PsoSession };
   const build = (start: SessionStart, reduced: boolean): Active => {
     const options = {
       scheduler: { setTimeout: (callback: () => void, ms: number) => window.setTimeout(callback, ms), clearTimeout: (handle: unknown) => window.clearTimeout(handle as number) },
@@ -59,6 +63,7 @@
     };
     if (start.algorithm === 'ga') return { kind: 'ga', session: createSession({ ...options, config: start.config }) };
     if (start.algorithm === 'cgp') return { kind: 'cgp', session: createCgpSession({ ...options, config: start.config }) };
+    if (start.algorithm === 'pso') return { kind: 'pso', session: createPsoSession({ ...options, config: start.config }) };
     if (start.algorithm === 'aco') return { kind: 'aco', session: createAcoSession({ ...options, config: start.config }) };
     return { kind: 'anneal', session: createAnnealSession({ ...options, config: start.config }) };
   };
@@ -69,7 +74,9 @@
         ? { algorithm: 'anneal', config: startup.config }
         : startup.kind === 'aco'
           ? { algorithm: 'aco', config: startup.config }
-          : { algorithm: 'ga', config: startConfig && { setup: setupOf(startConfig), params: startConfig.params, seed: startConfig.seed, problem: startConfig.problem, options: startConfig.options } };
+          : startup.kind === 'pso'
+            ? { algorithm: 'pso', config: startup.config }
+            : { algorithm: 'ga', config: startConfig && { setup: setupOf(startConfig), params: startConfig.params, seed: startConfig.seed, problem: startConfig.problem, options: startConfig.options } };
   let active = $state.raw<Active>(build(first, reducedMotion));
   const ga = () => (active.kind === 'ga' ? active.session : undefined);
 
@@ -201,13 +208,15 @@
         <CgpScreen session={active.session} />
       {:else if active.kind === 'anneal'}
         <AnnealScreen session={active.session} />
-      {:else}
+      {:else if active.kind === 'aco'}
         <AcoScreen session={active.session} />
+      {:else}
+        <PsoScreen session={active.session} />
       {/if}
       <HistoryStrip {session} />
       {#if linkProblems}<LinkNotice problems={linkProblems} ondismiss={() => (linkProblems = undefined)} />{/if}
       {#if drawerOpen}
-        {#if active.kind === 'ga'}<Drawer session={active.session} onclose={closeDrawer} />{:else if active.kind === 'cgp'}<CgpDrawer session={active.session} onclose={closeDrawer} />{:else if active.kind === 'anneal'}<AnnealDrawer session={active.session} onclose={closeDrawer} />{:else if active.kind === 'aco'}<AcoDrawer session={active.session} onclose={closeDrawer} />{/if}
+        {#if active.kind === 'ga'}<Drawer session={active.session} onclose={closeDrawer} />{:else if active.kind === 'cgp'}<CgpDrawer session={active.session} onclose={closeDrawer} />{:else if active.kind === 'anneal'}<AnnealDrawer session={active.session} onclose={closeDrawer} />{:else if active.kind === 'aco'}<AcoDrawer session={active.session} onclose={closeDrawer} />{:else if active.kind === 'pso'}<PsoDrawer session={active.session} onclose={closeDrawer} />{/if}
       {/if}
       {#if session.pendingChange}<DiscardNotice {session} />{/if}
       {#if session.pendingReset}<ResetNotice {session} />{/if}

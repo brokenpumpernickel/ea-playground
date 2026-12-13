@@ -22,9 +22,9 @@ const aco = (config?: Parameters<typeof createAcoSession>[0]['config']) => {
 };
 
 describe('the menu', () => {
-  test('lists ant colony optimisation last', () => {
-    expect(menuEntries.map((e) => e.id)).toEqual([...problemIds(), 'cgp', 'anneal', 'aco']);
-    expect(menuEntries.at(-1)!.name).toBe('Ant colony optimisation');
+  test('lists ant colony optimisation after simulated annealing', () => {
+    expect(menuEntries.map((e) => e.id)).toEqual([...problemIds(), 'cgp', 'anneal', 'aco', 'pso']);
+    expect(menuEntries.find((e) => e.id === 'aco')!.name).toBe('Ant colony optimisation');
   });
 
   test('the other algorithms can leave for it, after asking', () => {

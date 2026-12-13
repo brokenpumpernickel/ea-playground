@@ -45,6 +45,41 @@ Constriction as a separate mode; von Neumann and random topologies; asynchronous
 7. Preset texts agree with the engine's numbers.
 8. The screen works at 1920×1080 and 1366×768, in both themes and in projector mode, with a keyboard, and with reduced motion.
 
+## As built (recorded at the end of the milestone)
+
+- **Layout.** Three panels across over the run over time:
+  - the landscape with the swarm (its function chosen above it, and trails);
+  - the particle in focus, or whom each particle follows;
+  - this step.
+- **Entering a stage is a step of its own.** Entering the moves shows the swarm before anyone moves, with whom each follows. Entering the evaluation shows every particle moved and none yet evaluated. The share is the end of the iteration (ADR 0011).
+- **The middle panel**:
+  - A move is drawn zoomed, head to tail from x, with each arrow's length, the speed limit's cut and where a wall put the particle.
+  - An evaluation shows where the particle was, where it is and its personal best.
+  - Otherwise it shows the circle of who follows whose best, with the bests followed filled and, in the share, the changes outlined.
+  - Its labels are placed clear of one another and of the drawn lines.
+- **The step panel** writes every number of a move. The note that r₁ differs between x and y appears only when there is a pull towards p (p ≠ x).
+- **Over time**:
+  - The f chart shows f itself (so it falls on the minimised functions), with the optimum named in the legend.
+  - The distance chart shows the spread and the mean speed.
+  - The pictures are of iterations 1, 5, 10, 25 and the newest seen.
+- **Another function keeps the parameters** and brings its own ε. In the drawer, the parameters then wait for its restart.
+- **Measured** (the presets' texts, asserted):
+  - On two peaks the standard swarm finds the narrow hill in 5 of seeds 1–20, the ring in 9.
+  - w falling from 0.9 to 0.4 with c₁ = c₂ = 2 finds it in 8, with the usual c in 5.
+  - w = 1 flying out explodes; walls hold the spread at 2.85 and a speed limit of 0.2 at 1.56 (medians).
+  - On Himmelblau, cognitive only leaves a median of 3 personal bests on a minimum, against 19.5 with the swarm; the ring ends holding a median of 3 minima, while the swarm holds one in 18 of 20.
+  - On Rastrigin, social only stops at f = 0.995 in 7 of 20; the standard swarm reaches the centre in all 20.
+- **Differences from the mock.** Optima are marked ✕ as on the GA's heatmap, and the best so far ★ as in simulated annealing. The scale bar of the zoomed view is in its key. The share's title is "Who follows whose best".
+- **Not checked.** Touch on real hardware.
+- **Evidence.**
+  - Criterion 1: `swarm.test.ts`, `session.test.ts` and `pso-scrub.spec.ts`.
+  - Criterion 2: `step-model.test.ts`, `focus-model.test.ts`, `pso-focus.spec.ts` and `pso-step.spec.ts`.
+  - Criteria 3 and 4: `swarm.test.ts` and `step-model.test.ts`.
+  - Criterion 5: `time-model.test.ts`, `landscape-model.test.ts`, `pso-time.spec.ts` and `pso-landscape.spec.ts`.
+  - Criterion 6: `link.test.ts`, `pso-drawer.spec.ts` and `published.spec.ts`.
+  - Criterion 7: `presets*.test.ts` and `pso-presets.spec.ts`.
+  - Criterion 8: `pso-geometry.spec.ts`, `pso-a11y.spec.ts`, `classroom-m13.spec.ts` (with `screenshots/`), and the instructor's step-through.
+
 ## Tickets
 
 01 mock · 02 engine: the swarm · 03 run layer, session and shell for a fifth algorithm · 04 the landscape with the swarm · 05 the particle in focus and who follows whom · 06 this step: move, evaluate, share · 07 the run over time · 08 parameters and share links · 09 presets · 10 review · 11 instructor's step-through.

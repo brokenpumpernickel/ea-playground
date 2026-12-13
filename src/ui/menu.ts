@@ -12,6 +12,8 @@ export const annealMenuEntry: MenuEntry = { id: 'anneal', name: 'Simulated annea
 
 export const acoMenuEntry: MenuEntry = { id: 'aco', name: 'Ant colony optimisation' };
 
-export const menuEntries: readonly MenuEntry[] = [...problemEntries.map(({ id, name }) => ({ id, name })), cgpMenuEntry, annealMenuEntry, acoMenuEntry];
+export const psoMenuEntry: MenuEntry = { id: 'pso', name: 'Particle swarm optimisation' };
+
+export const menuEntries: readonly MenuEntry[] = [...problemEntries.map(({ id, name }) => ({ id, name })), cgpMenuEntry, annealMenuEntry, acoMenuEntry, psoMenuEntry];
 
 export const menuName = (id: string): string | undefined => menuEntries.find((entry) => entry.id === id)?.name;

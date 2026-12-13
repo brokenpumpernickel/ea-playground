@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "problem": "pso",
+  "name": "Rastrigin: the standard swarm",
+  "lesson": "Rastrigin is covered in hollows, yet with both pulls the swarm finds the centre.",
+  "lookFor": "Each of seeds 1 to 20 gets within 0.01 of f = 0 at the centre, in the middle of them by iteration 42. Social only stops in a hollow in 7 of the 20.",
+  "setup": {
+    "function": "rastrigin",
+    "particles": 20,
+    "velocities": "uniform"
+  },
+  "params": {
+    "inertia": 0.7298,
+    "inertiaEnd": 0.4,
+    "fall": false,
+    "c1": 1.49618,
+    "c2": 1.49618,
+    "topology": "swarm",
+    "boundary": "absorb",
+    "vmax": 0,
+    "stop": {
+      "generationLimit": 100,
+      "atOptimum": false,
+      "epsilon": 0.08070658038767792
+    }
+  },
+  "seed": 1
+}

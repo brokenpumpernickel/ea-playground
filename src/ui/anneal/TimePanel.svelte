@@ -1,7 +1,7 @@
 <script lang="ts">
   import { targetOf, tspInstance, tspPlaces, type AnnealSolution } from '../../engine';
   import { layoutCities } from '../route-map-model';
-  import { colourAt } from '../landscape-grid';
+  import { landscapeThumbnail } from '../landscape-thumbnail';
   import type { AnnealSession } from './session.svelte';
   import { nearestBlock, timeView } from './time-model';
   import { saurusScale } from './saurus-model';
@@ -60,23 +60,7 @@
   const route = (solution: AnnealSolution) => (solution.kind === 'tour' ? `${solution.tour.map((city, k) => `${k ? 'L' : 'M'}${cities[city]![0].toFixed(1)},${cities[city]![1].toFixed(1)}`).join('')}Z` : '');
   const bounds = $derived(shown.setup.problem === 'landscape' ? landscapeOf(shown.setup.function).bounds : { lo: 0, hi: 1 });
   /** The function as a small picture, painted once for each function. */
-  const field = $derived.by(() => {
-    if (shown.setup.problem !== 'landscape') return '';
-    const info = landscapeOf(shown.setup.function);
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = SIDE;
-    const context = canvas.getContext('2d')!;
-    const image = context.createImageData(SIDE, SIDE);
-    const at = (pixel: number) => info.bounds.lo + ((pixel - 3) / (SIDE - 6)) * (info.bounds.hi - info.bounds.lo);
-    for (let py = 0; py < SIDE; py++) {
-      for (let px = 0; px < SIDE; px++) {
-        const [r, g, b] = colourAt(info.fitnessAt(at(px), at(SIDE - py)), info.fitnessRange.min, info.fitnessRange.max);
-        image.data.set([r, g, b, 255], 4 * (py * SIDE + px));
-      }
-    }
-    context.putImageData(image, 0, 0);
-    return canvas.toDataURL();
-  });
+  const field = $derived(shown.setup.problem === 'landscape' ? landscapeThumbnail(shown.setup.function, SIDE) : '');
 </script>
 
 <section class="panel sa-time" aria-labelledby="sa-time-title">

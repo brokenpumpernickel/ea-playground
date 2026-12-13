@@ -1,6 +1,7 @@
 <script lang="ts">
   import { linkFor, longLinkLimit } from './share-link';
   import type { AcoLinkConfig } from './aco/link';
+  import type { PsoLinkConfig } from './pso/link';
   import type { AnnealLinkConfig } from './anneal/link';
   import type { CgpRunConfig } from './cgp/link';
   import type { RunConfig } from './run-config';
@@ -9,7 +10,7 @@
     session,
     start = 'generation 0',
     tooLongHint = 'try a smaller population',
-  }: { session: { readonly shareConfig: RunConfig | CgpRunConfig | AnnealLinkConfig | AcoLinkConfig }; start?: string; tooLongHint?: string } = $props();
+  }: { session: { readonly shareConfig: RunConfig | CgpRunConfig | AnnealLinkConfig | AcoLinkConfig | PsoLinkConfig }; start?: string; tooLongHint?: string } = $props();
 
   let link = $state<string | undefined>(undefined);
   let copied = $state<boolean | undefined>(undefined);

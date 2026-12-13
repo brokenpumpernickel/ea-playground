@@ -1,4 +1,4 @@
-import type { AcoParams, AcoSetup, AnnealParams, AnnealSetup, CgpParams, CgpSetup, GaParams, GaSetup } from '../engine';
+import type { AcoParams, AcoSetup, AnnealParams, PsoParams, PsoSetup, AnnealSetup, CgpParams, CgpSetup, GaParams, GaSetup } from '../engine';
 import type { ProblemOptions } from './problems';
 
 export interface GaSessionConfig {
@@ -21,6 +21,12 @@ export interface AnnealSessionConfig {
   readonly seed: number;
 }
 
+export interface PsoSessionConfig {
+  readonly setup: PsoSetup;
+  readonly params: PsoParams;
+  readonly seed: number;
+}
+
 export interface AcoSessionConfig {
   readonly setup: AcoSetup;
   readonly params: AcoParams;
@@ -32,4 +38,5 @@ export type SessionStart =
   | { readonly algorithm: 'ga'; readonly config?: GaSessionConfig }
   | { readonly algorithm: 'cgp'; readonly config?: CgpSessionConfig }
   | { readonly algorithm: 'anneal'; readonly config?: AnnealSessionConfig }
-  | { readonly algorithm: 'aco'; readonly config?: AcoSessionConfig };
+  | { readonly algorithm: 'aco'; readonly config?: AcoSessionConfig }
+  | { readonly algorithm: 'pso'; readonly config?: PsoSessionConfig };

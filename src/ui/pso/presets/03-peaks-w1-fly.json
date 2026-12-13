@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "problem": "pso",
+  "name": "Two peaks: w = 1, let it fly",
+  "lesson": "With w = 1 nothing takes speed away and the pulls only add to it: the swarm swings wider and wider.",
+  "lookFor": "In seed 1, 11 particles are outside the bounds at iteration 12; at the end all 20 are, and the spread is 2070. Walls that absorb hold the swarm in but do not settle it: in the middle of seeds 1 to 20 the spread ends at 2.85, and with a speed limit of 0.2 at 1.56, against 0.002 with w = 0.7298.",
+  "setup": {
+    "function": "two-peaks",
+    "particles": 20,
+    "velocities": "uniform"
+  },
+  "params": {
+    "inertia": 1,
+    "inertiaEnd": 0.4,
+    "fall": false,
+    "c1": 1.49618,
+    "c2": 1.49618,
+    "topology": "swarm",
+    "boundary": "fly",
+    "vmax": 0,
+    "stop": {
+      "generationLimit": 100,
+      "atOptimum": false,
+      "epsilon": 0.0010003112095324164
+    }
+  },
+  "seed": 1
+}

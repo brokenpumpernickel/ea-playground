@@ -1,4 +1,4 @@
-import { acoMenuEntry, annealMenuEntry, cgpMenuEntry } from './menu';
+import { acoMenuEntry, annealMenuEntry, cgpMenuEntry, psoMenuEntry } from './menu';
 import { defaultsOf, entryOf } from './problems';
 import type { SessionStart } from './session-start';
 
@@ -7,6 +7,7 @@ export function startFor(id: string): SessionStart | undefined {
   if (id === cgpMenuEntry.id) return { algorithm: 'cgp' };
   if (id === annealMenuEntry.id) return { algorithm: 'anneal' };
   if (id === acoMenuEntry.id) return { algorithm: 'aco' };
+  if (id === psoMenuEntry.id) return { algorithm: 'pso' };
   const entry = entryOf(id);
   if (!entry) return undefined;
   const options = entry.defaultOptions();
