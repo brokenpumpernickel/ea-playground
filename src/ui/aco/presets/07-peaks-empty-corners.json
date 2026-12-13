@@ -1,0 +1,29 @@
+{
+  "v": 1,
+  "problem": "aco",
+  "name": "Two peaks: ranked, the empty corners",
+  "lesson": "On a grid x and y are learnt apart: pheromone on two good points also sends ants to the two corners that pair them the other way.",
+  "lookFor": "Step to the end of iteration 13 and turn on the rings. The pheromone favours x = −3 and 2.75, and y = −2.25 and 3.25: the good points (2.75, 3.25) and (−3, −2.25), but also (−3, 3.25) and (2.75, −2.25), where q is under 0.02. About half the next ants are expected on points with q under 0.05; in iteration 13 itself, 15 of 20 landed there. Seed 6 ends with q = 0.882, from iteration 23. Of seeds 1 to 20, 4 reach the best grid point.",
+  "seed": 6,
+  "setup": {
+    "problem": "grid",
+    "function": "two-peaks",
+    "values": 41,
+    "ants": 20,
+    "tau0": 1
+  },
+  "params": {
+    "alpha": 1,
+    "beta": 2,
+    "rho": 0.1,
+    "q": 1,
+    "rule": "ranked",
+    "elite": 5,
+    "ranked": 6,
+    "bounds": false,
+    "stop": {
+      "generationLimit": 50,
+      "atOptimum": false
+    }
+  }
+}

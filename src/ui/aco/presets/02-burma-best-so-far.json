@@ -1,0 +1,32 @@
+{
+  "v": 1,
+  "problem": "aco",
+  "name": "burma14: best so far only",
+  "lesson": "When only the best tour so far lays pheromone, the colony soon follows that one tour and stops looking.",
+  "lookFor": "In seed 1 the best so far is 3,461 from iteration 10, and λ falls to 2: every ant builds the same tour. None of seeds 1 to 20 finds the shortest tour, 3,323, and every one has made its last improvement by iteration 12.",
+  "seed": 1,
+  "setup": {
+    "problem": "tsp",
+    "map": {
+      "instance": "burma14",
+      "n": 10,
+      "seed": 1
+    },
+    "ants": 14,
+    "tau0": 0.0036448841447539702
+  },
+  "params": {
+    "alpha": 1,
+    "beta": 2,
+    "rho": 0.5,
+    "q": 1,
+    "rule": "best-so-far",
+    "elite": 14,
+    "ranked": 6,
+    "bounds": false,
+    "stop": {
+      "generationLimit": 100,
+      "atOptimum": false
+    }
+  }
+}

@@ -1,9 +1,10 @@
+import { decodeAco, type AcoLinkConfig } from './aco/link';
 import { decodeAnneal, type AnnealLinkConfig } from './anneal/link';
 import { decodeCgp, type CgpRunConfig } from './cgp/link';
 import { isObject } from './link-checks';
-import { annealMenuEntry, cgpMenuEntry } from './menu';
+import { acoMenuEntry, annealMenuEntry, cgpMenuEntry } from './menu';
 import { decodeConfig, encodeConfig, readLink, type RunConfig } from './run-config';
-import type { AnnealSessionConfig } from './session-start';
+import type { AcoSessionConfig, AnnealSessionConfig } from './session-start';
 
 /** Links longer than this are warned about: some chat and mail tools cut or break long URLs. */
 export const longLinkLimit = 2000;
@@ -11,7 +12,7 @@ export const longLinkLimit = 2000;
 /** The page's own address without any hash, which is where a link's `#v1.…` goes. */
 export const addressWithoutHash = (href: string): string => href.split('#')[0]!;
 
-export const linkFor = (href: string, config: RunConfig | CgpRunConfig | AnnealLinkConfig): string => addressWithoutHash(href) + encodeConfig(config);
+export const linkFor = (href: string, config: RunConfig | CgpRunConfig | AnnealLinkConfig | AcoLinkConfig): string => addressWithoutHash(href) + encodeConfig(config);
 
 /** What the address the app was opened with asks for. */
 export type Startup =
@@ -19,6 +20,7 @@ export type Startup =
   | { readonly kind: 'config'; readonly config: RunConfig }
   | { readonly kind: 'cgp'; readonly config: CgpRunConfig }
   | { readonly kind: 'anneal'; readonly config: AnnealSessionConfig }
+  | { readonly kind: 'aco'; readonly config: AcoSessionConfig }
   | { readonly kind: 'invalid'; readonly problems: readonly string[] };
 
 /**
@@ -36,6 +38,10 @@ export function startupOf(hash: string): Startup {
   if (isObject(read.json) && read.json.problem === annealMenuEntry.id) {
     const result = decodeAnneal(read.json);
     return result.ok ? { kind: 'anneal', config: result.config } : { kind: 'invalid', problems: result.problems };
+  }
+  if (isObject(read.json) && read.json.problem === acoMenuEntry.id) {
+    const result = decodeAco(read.json);
+    return result.ok ? { kind: 'aco', config: result.config } : { kind: 'invalid', problems: result.problems };
   }
   const result = decodeConfig(hash);
   return result.ok ? { kind: 'config', config: result.config } : { kind: 'invalid', problems: result.problems };

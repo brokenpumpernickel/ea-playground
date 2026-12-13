@@ -1,6 +1,6 @@
 # Evolutionary Algorithms Teaching App
 
-An interactive web app that lets students watch and step through evolutionary algorithms, genetic algorithms, Cartesian genetic programming and simulated annealing so far, so they can connect each algorithm mechanic to the changing solutions.
+An interactive web app that lets students watch and step through evolutionary algorithms, genetic algorithms, Cartesian genetic programming, simulated annealing and ant colony optimisation so far, so they can connect each algorithm mechanic to the changing solutions.
 
 ## Language
 
@@ -15,7 +15,7 @@ One full cycle that turns the current population into the next one.
 _Avoid_: Iteration, epoch, round
 
 **Stage**:
-One phase of a generation, in the algorithm's fixed order. In a genetic algorithm: selection, pairing, crossover, mutation, evaluation of offspring, replacement. In Cartesian genetic programming: mutation, evaluation, selection. In simulated annealing every move of a block is a stage. What the run starts from is made and evaluated once as a setup stage before generation 1.
+One phase of a generation, in the algorithm's fixed order. In a genetic algorithm: selection, pairing, crossover, mutation, evaluation of offspring, replacement. In Cartesian genetic programming: mutation, evaluation, selection. In simulated annealing every move of a block is a stage. In ant colony optimisation each ant is a stage, then evaporation, then the deposit. What the run starts from is made and evaluated once as a setup stage before generation 1.
 _Avoid_: Step (when meaning a phase), phase, operator (an operator is the method used inside a stage)
 
 **Micro-step**:
@@ -43,7 +43,7 @@ An operator setting changed mid-generation that takes effect at the next generat
 _Avoid_: Queued setting, draft setting
 
 **Reset**:
-Starting a new run from generation zero, required when changing the problem, representation, population size, initialization, or seed (in Cartesian genetic programming: the task, the grid, the gates on offer, or the seed; in simulated annealing: the example, its function, map, target or starting points, or the seed).
+Starting a new run from generation zero, required when changing the problem, representation, population size, initialization, or seed (in Cartesian genetic programming: the task, the grid, the gates on offer, or the seed; in simulated annealing: the example, its function, map, target or starting points, or the seed; in ant colony optimisation: the example, its map or function, the number of values, the number of ants, the starting pheromone, or the seed).
 _Avoid_: Restart (ambiguous with re-running the same seed)
 
 ### Individuals and scores
@@ -334,3 +334,41 @@ _Avoid_: Selection (that is a stage of a genetic algorithm)
 **Target shape**:
 The drawing the Datasaurus's points are moved towards, as lines and dots: one of the ready shapes or a student's own. A point's distance to it is what a move tries to shorten, while the data's five statistics must go on reading the same.
 _Avoid_: Template, goal image
+
+### Ant colony optimisation
+
+**Ant**:
+One agent that builds a whole solution, choice by choice: a tour city by city, or a grid point x then y. An ant keeps no memory from one iteration to the next; only the pheromone carries over.
+_Avoid_: Individual (nothing is inherited), walker
+
+**Iteration** (ant colony optimisation):
+Every ant building a solution from the same pheromone, then evaporation, then the deposit; what a generation is to the other algorithms.
+_Avoid_: Generation, block
+
+**Pheromone**:
+A number τ on each choice an ant can make (each road between two cities, each value of a variable) that makes the choice more likely the larger it is. It is what the colony learns.
+_Avoid_: Trail (a trail is a landscape individual's past places), weight
+
+**Evaporation**:
+Every pheromone value shrinking by the same share ρ each iteration, before the deposit, so that choices no ant reinforces fade.
+_Avoid_: Decay, forgetting
+
+**Deposit**:
+Pheromone added to the choices of a solution after evaporation: Q / L to each road of a tour of length L, or Q × q to a grid point's values.
+_Avoid_: Reward, reinforcement
+
+**Update rule**:
+Which solutions deposit and how many times: all ants, elitist (all ants plus the best so far e times), n best ranked (the best so far and the iteration's n best, weighted by rank), the iteration best, or the best so far.
+_Avoid_: Selection, replacement
+
+**MAX–MIN bounds**:
+A lower and an upper limit, τmin and τmax, that every pheromone value is held between after the deposit, so that no choice becomes impossible or certain.
+_Avoid_: Clamp (the clamp is the act of applying them), limits
+
+**λ-branching factor**:
+How many choices still stand out per row of pheromone: those at or above the row's smallest plus 5% of its range, averaged over the rows. It falls towards 2 on a map (1 on a grid) as the pheromone settles on one solution.
+_Avoid_: Diversity (it measures the pheromone, not the ants)
+
+**Grid of values**:
+N evenly spaced values for each of x and y, both bounds included, from which an ant picks one each; the colony's version of the landscape. A point's **q** is how far its fitness lies from the grid's worst point to its best, 0 to 1.
+_Avoid_: Mesh, discretisation

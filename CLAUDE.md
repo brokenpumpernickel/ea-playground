@@ -95,7 +95,7 @@ Verify the educationally important behavior: decoding, fitness, operator probabi
 
 Start with a coherent GA experience and the five examples above. Keep the design extensible to other evolutionary algorithms without building a large generalized framework in advance.
 
-TSP is explicitly deferred. Introduce it later with permutation representations and appropriate operators, and potentially revisit it during ant-colony optimization material. Do not include TSP or ant-colony optimization in the initial implementation scope.
+TSP was deferred from the initial scope and later added with permutation representations; ant colony optimisation followed in milestone 12 on the same maps and on a grid of values.
 
 ## Some decisions to refine with grill-me
 

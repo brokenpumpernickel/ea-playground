@@ -49,3 +49,16 @@ Ant Colony System; ACO_R and other continuous ant algorithms; knapsack or other 
 ## Tickets
 
 01 mock · 02 engine: the colony · 03 run layer, session and shell for a fourth algorithm · 04 the tour: map and matrix · 05 this step: choice, evaporation, deposit, clamp · 06 the grid · 07 the run over time · 08 parameters and share links · 09 presets · 10 review · 11 instructor's step-through.
+
+## As built (recorded at the end of the milestone)
+
+- **Layout.** Three panels across (the map or grid, the pheromone, this step) over the run over time; the example and the map or function are chosen above the picture, the rest in the drawer.
+- **Evaporation is one step.** Entering the stage shows it; the deposits are one step each, and the clamp, with the bounds on, one more.
+- **Another map or function keeps the rule** and brings its own ants, τ0, e and iterations; another example brings all its settings and seed.
+- **τ0 in the drawer** shows both defaults and has a button for each; more ants move it with them while it is at its default.
+- **The grid's rings** show p(x) · p(y) for the points at least 5% as likely as the likeliest; a ring's area is that share.
+- **The λ chart** says what its floor means (2 on a map, 1 on a grid) and, with the bounds on, adds that they keep a chance on every road.
+- **Measured** (the presets' texts, asserted): burma14 finds the optimum in 6 of seeds 1–20 with all ants, never with best so far only, in 7 with best so far and MAX–MIN; pheromone only never beats the nearest-neighbour tour; on two peaks ranked reaches the best point in 4 of 20; on Rastrigin all ants reaches the centre in 9, iteration best in 18.
+- **Differences from the shell the GA uses.** No keys E (focus view) or F (function). With a preset loaded its name replaces the line under the title. The status beside the seed is shortened with "…" when the stop criterion does not fit ("Paused · stop criterion: …"); pointing at it shows it whole, as for the other algorithms.
+- **Not checked.** Pointing at roads and cells by touch on real hardware.
+- **Evidence.** Criterion 1 by `colony.test.ts`, `session.test.ts` and `aco-scrub.spec.ts`; 2 by `step-model.test.ts` and `aco-step.spec.ts`; 3 by `colony.test.ts`, `tour-model.test.ts`, `grid-model.test.ts`, `aco-tour.spec.ts` and `aco-grid.spec.ts`; 4 by `colony.test.ts`; 5 by `time-model.test.ts` and `aco-time.spec.ts`; 6 by `link.test.ts`, `aco-drawer.spec.ts` and `published.spec.ts`; 7 by `presets*.test.ts`; 8 by `aco-geometry.spec.ts`, `aco-a11y.spec.ts`, `classroom-m12.spec.ts` (with `screenshots/`) and the instructor's step-through.

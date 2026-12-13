@@ -1,0 +1,29 @@
+{
+  "v": 1,
+  "problem": "aco",
+  "name": "Rastrigin: all ants",
+  "lesson": "When every ant lays pheromone, the colony can stay spread over many hollows and miss the centre.",
+  "lookFor": "Seed 2 ends with q = 0.985 at (−1.02, 0), the hollow next to the centre, and λ = 20.5: half the 41 values of a variable are still in play. All ants reach the centre in 9 of seeds 1 to 20; Iteration best, which feeds one point, reaches it in 18.",
+  "seed": 2,
+  "setup": {
+    "problem": "grid",
+    "function": "rastrigin",
+    "values": 41,
+    "ants": 20,
+    "tau0": 1
+  },
+  "params": {
+    "alpha": 1,
+    "beta": 2,
+    "rho": 0.1,
+    "q": 1,
+    "rule": "all",
+    "elite": 5,
+    "ranked": 6,
+    "bounds": false,
+    "stop": {
+      "generationLimit": 50,
+      "atOptimum": false
+    }
+  }
+}

@@ -22,8 +22,8 @@ const ga = () => {
 
 describe('the menu', () => {
   test('lists the GA problems and then Cartesian GP', () => {
-    expect(menuEntries.map((e) => e.id).slice(0, -1)).toEqual([...problemIds(), 'cgp']);
-    expect(menuEntries.at(-2)!.name).toBe('Cartesian GP');
+    expect(menuEntries.map((e) => e.id).slice(0, problemIds().length + 1)).toEqual([...problemIds(), 'cgp']);
+    expect(menuEntries.find((e) => e.id === 'cgp')!.name).toBe('Cartesian GP');
   });
 });
 

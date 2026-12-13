@@ -1,0 +1,32 @@
+{
+  "v": 1,
+  "problem": "aco",
+  "name": "burma14: pheromone only (β = 0)",
+  "lesson": "Without the distances to guide them, the first ants walk at random, and the pheromone learns from poor tours.",
+  "lookFor": "In seed 1 the best is 4,380. None of seeds 1 to 20 beats the nearest-neighbour tour, 3,841, and the median best is 4,294. λ stays near 11 of a possible 13.",
+  "seed": 1,
+  "setup": {
+    "problem": "tsp",
+    "map": {
+      "instance": "burma14",
+      "n": 10,
+      "seed": 1
+    },
+    "ants": 14,
+    "tau0": 0.0036448841447539702
+  },
+  "params": {
+    "alpha": 1,
+    "beta": 0,
+    "rho": 0.5,
+    "q": 1,
+    "rule": "all",
+    "elite": 14,
+    "ranked": 6,
+    "bounds": false,
+    "stop": {
+      "generationLimit": 100,
+      "atOptimum": false
+    }
+  }
+}

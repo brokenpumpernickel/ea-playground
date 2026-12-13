@@ -18,6 +18,7 @@
     'target-reached': 'target fitness reached',
     stagnation: 'no improvement for a while',
     solved: 'solved',
+    optimum: 'optimum reached',
   });
 
   const status = $derived(session.status);

@@ -1,0 +1,32 @@
+{
+  "v": 1,
+  "problem": "aco",
+  "name": "burma14: best so far with MAX–MIN",
+  "lesson": "The MAX–MIN bounds keep a chance on every road, so following the best tour no longer ends the search.",
+  "lookFor": "The same rule and seed as “best so far only”, with the bounds on and τ0 at τmax of the nearest-neighbour tour. Seed 1 finds the shortest tour, 3,323, at iteration 39. Of seeds 1 to 20, 7 find it, against none without the bounds. λ still falls to 2: the bounds keep every road possible, not this number up.",
+  "seed": 1,
+  "setup": {
+    "problem": "tsp",
+    "map": {
+      "instance": "burma14",
+      "n": 10,
+      "seed": 1
+    },
+    "ants": 14,
+    "tau0": 0.000520697734964853
+  },
+  "params": {
+    "alpha": 1,
+    "beta": 2,
+    "rho": 0.5,
+    "q": 1,
+    "rule": "best-so-far",
+    "elite": 14,
+    "ranked": 6,
+    "bounds": true,
+    "stop": {
+      "generationLimit": 100,
+      "atOptimum": false
+    }
+  }
+}

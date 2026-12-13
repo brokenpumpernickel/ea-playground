@@ -25,9 +25,9 @@ const anneal = (fresh = false) => {
 const reference = () => createRun(annealAlgorithm, { setup, params: annealDefaults(setup).params, seed: 1 });
 
 describe('the menu', () => {
-  test('lists simulated annealing last', () => {
-    expect(menuEntries.map((e) => e.id)).toEqual([...problemIds(), 'cgp', 'anneal']);
-    expect(menuEntries.at(-1)!.name).toBe('Simulated annealing');
+  test('lists simulated annealing after Cartesian GP', () => {
+    expect(menuEntries.map((e) => e.id)).toEqual([...problemIds(), 'cgp', 'anneal', 'aco']);
+    expect(menuEntries.find((e) => e.id === 'anneal')!.name).toBe('Simulated annealing');
   });
 
   test('both other algorithms can leave for it, after asking', () => {

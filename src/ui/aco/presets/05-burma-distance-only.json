@@ -1,0 +1,32 @@
+{
+  "v": 1,
+  "problem": "aco",
+  "name": "burma14: distance only (α = 0)",
+  "lesson": "Without the pheromone every iteration starts afresh: the ants favour near cities, but nothing is learnt.",
+  "lookFor": "In seed 1 the best is 3,416, found at iteration 15. None of seeds 1 to 20 finds 3,323, and the median best is 3,465. The pheromone is still laid and the matrix shows it, but no ant reads it, and λ ends at 9.86.",
+  "seed": 1,
+  "setup": {
+    "problem": "tsp",
+    "map": {
+      "instance": "burma14",
+      "n": 10,
+      "seed": 1
+    },
+    "ants": 14,
+    "tau0": 0.0036448841447539702
+  },
+  "params": {
+    "alpha": 0,
+    "beta": 2,
+    "rho": 0.5,
+    "q": 1,
+    "rule": "all",
+    "elite": 14,
+    "ranked": 6,
+    "bounds": false,
+    "stop": {
+      "generationLimit": 100,
+      "atOptimum": false
+    }
+  }
+}

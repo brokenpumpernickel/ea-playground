@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { annealAlgorithm, annealDefaults, cgpAlgorithm, cgpDefaultParams, cgpShape, nodesInUse, formatGenes, formatTour, gaAlgorithm, landscapeDefaults, landscapeFunctionInfo, landscapeProblem, metricsOfProblem, trapProblem, tspDefaults, tspProblem, type AnnealSetup, type GaParams, type KnapsackOptions, type LandscapeOptions, type TrapOptions, type TspOptions } from '../src/engine';
+import { acoAlgorithm, acoDefaults, acoSetupOf, annealAlgorithm, annealDefaults, cgpAlgorithm, cgpDefaultParams, cgpShape, nodesInUse, formatGenes, formatTour, gaAlgorithm, landscapeDefaults, landscapeFunctionInfo, landscapeProblem, metricsOfProblem, trapProblem, tspDefaults, tspProblem, type AnnealSetup, type GaParams, type KnapsackOptions, type LandscapeOptions, type TrapOptions, type TspOptions } from '../src/engine';
 import { createRun } from '../src/run';
+import { acoConfigOf } from '../src/ui/aco/link';
 import { annealConfigOf } from '../src/ui/anneal/link';
 import { fixed, lengthText } from '../src/ui/anneal/words';
 import { cgpConfigOf } from '../src/ui/cgp/link';
@@ -253,5 +254,25 @@ for (const [label, setup] of annealLinks) {
     const { value } = run.snapshot(4).state;
     const shown = setup.problem === 'datasaurus' ? page.getByTestId('sa-average') : page.getByTestId(setup.problem === 'tsp' ? 'sa-tour-card' : 'sa-walker-card').first().locator('.v');
     await expect(shown).toHaveText(setup.problem === 'tsp' ? lengthText(value) : fixed(value, 3));
+  });
+}
+
+const acoLinks = [
+  ['tour, ranked with the bounds', acoSetupOf('tsp', { instance: 'random', n: 12, seed: 9 }), { rule: 'ranked', bounds: true }],
+  ['grid', acoSetupOf('grid', 'himmelblau'), { rule: 'iteration-best' }],
+] as const;
+for (const [label, setup, change] of acoLinks) {
+  test(`the published site opens an ant colony ${label} link as the same run`, async ({ page }) => {
+    const params = { ...acoDefaults(setup).params, ...change };
+    await page.goto(published! + encodeConfig(acoConfigOf(setup, params, 31)));
+    await expect(page.getByTestId('link-notice')).toHaveCount(0);
+    await expect(page.getByTestId('problem-button')).toHaveText(/Ant colony optimisation/);
+    const run = createRun(acoAlgorithm, { setup, params, seed: 31 });
+    for (let g = 1; g <= 4; g++) {
+      await page.keyboard.press('g');
+      run.forwardCycle();
+    }
+    const best = run.snapshot(4).state.best!.value;
+    await expect(page.locator('#gen')).toContainText(`best so far ${setup.problem === 'tsp' ? lengthText(best) : `q = ${Number(best.toPrecision(3))}`}`);
   });
 }

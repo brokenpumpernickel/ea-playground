@@ -1,0 +1,32 @@
+{
+  "v": 1,
+  "problem": "aco",
+  "name": "berlin52: all ants",
+  "lesson": "On 52 cities all ants still come close to the shortest tour; ranking the deposits settles sooner, on a longer one.",
+  "lookFor": "In seed 1 the best is 7,675, 1.8% longer than the shortest, 7,542, found at iteration 159; λ ends at 3.87. With “n best, ranked” and the same seed, the colony settles by iteration 15 on 7,743, with λ = 2. Over seeds 1 to 5 the median bests are 7,675 (all ants) and 7,780 (ranked); none finds 7,542.",
+  "seed": 1,
+  "setup": {
+    "problem": "tsp",
+    "map": {
+      "instance": "berlin52",
+      "n": 10,
+      "seed": 1
+    },
+    "ants": 52,
+    "tau0": 0.006356191174673023
+  },
+  "params": {
+    "alpha": 1,
+    "beta": 2,
+    "rho": 0.5,
+    "q": 1,
+    "rule": "all",
+    "elite": 52,
+    "ranked": 6,
+    "bounds": false,
+    "stop": {
+      "generationLimit": 200,
+      "atOptimum": false
+    }
+  }
+}

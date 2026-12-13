@@ -1,0 +1,32 @@
+{
+  "v": 1,
+  "problem": "aco",
+  "name": "burma14: all ants",
+  "lesson": "Every ant lays pheromone on its tour, more on a shorter one, so the roads that short tours share build up.",
+  "lookFor": "In seed 8 the best so far reaches the shortest tour, 3,323, at iteration 14; λ ends at 4.50, so several roads per city are still in play. Of seeds 1 to 20, 6 find the shortest tour, and the median best is 3,336.",
+  "seed": 8,
+  "setup": {
+    "problem": "tsp",
+    "map": {
+      "instance": "burma14",
+      "n": 10,
+      "seed": 1
+    },
+    "ants": 14,
+    "tau0": 0.0036448841447539702
+  },
+  "params": {
+    "alpha": 1,
+    "beta": 2,
+    "rho": 0.5,
+    "q": 1,
+    "rule": "all",
+    "elite": 14,
+    "ranked": 6,
+    "bounds": false,
+    "stop": {
+      "generationLimit": 100,
+      "atOptimum": false
+    }
+  }
+}
