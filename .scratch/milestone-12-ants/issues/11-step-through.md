@@ -1,6 +1,6 @@
 # 11 Instructor's step-through
 
-Status: in progress (the instructor is stepping through)
+Status: open (step-through paused: findings 1–2 fixed and confirmed)
 Type: review
 Blocked by: 10
 Spec: ../spec.md
@@ -31,3 +31,12 @@ The key reads "thinnest = the least, thicker = more". Tested in `tour-model.test
 Pointing at a matrix cell lit its road on the map, but the road was drawn among the pheromone lines, under the ant's tour and the depositing tour, so it was often invisible.
 
 It is now drawn after every other line (under the city dots), in the pointing colour with a surface-coloured outline. `aco-tour.spec.ts` checks the drawing order; it fails on the old drawing.
+
+### Paused (2026-12-13)
+
+The instructor confirmed findings 1 and 2 on the live site and stopped for now. Not yet stepped through:
+- the update-rule presets;
+- the grid example;
+- projector and dark mode, scrubbing back, share links.
+
+The ticket stays open until the instructor signs off.
