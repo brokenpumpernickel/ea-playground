@@ -1,6 +1,6 @@
 # Milestone 13: particle swarm optimisation
 
-Status: specified from the grill (two rounds, both "Yes to all, go ahead"); the mock (`mock/README.md`) has nine decisions to review, four of them changed by the measurements (4 the stop within ε, 5 the colouring, 8 the presets, 9 the first move).
+Status: specified from the grill (two rounds, both "Yes to all, go ahead") and the reviewed mock (all nine decisions of `mock/README.md`, "Yes"; four of them changed by the measurements: 4 the stop within ε, off by default; 5 the colouring, linear as the GA's; 8 the presets; 9 the first move).
 
 Vocabulary follows `CONTEXT.md`, whose particle swarm section was written in the grill: **particle**, **velocity**, **personal best**, **neighbourhood best** (the **swarm best** on the swarm topology), **inertia**, **cognitive pull** and **social pull**, **iteration**, **boundary rule**.
 
@@ -24,7 +24,7 @@ A fifth entry in the problem menu, *Particle swarm optimisation*, on the four la
 - **Steps.** Cycle = **iteration**; stages **move** (one micro-step per particle: r₁, r₂, the three parts, the new v, the new x, any wall or limit), **evaluate** (one per particle: the fitness, the personal best kept or replaced), **share** (one: the neighbourhood bests and the best so far). Keys as for the other algorithms: → a micro-step, ⇧→ to the end of the stage, G the iteration, ← back.
 - **Views.** The landscape heatmap of the GA (fitness coloured linearly, optima ringed) with the particles, velocity lines, personal bests joined to their particles, the best so far, optional trails of the last five places; outside the bounds an arrowhead on the frame's edge. The middle panel: the particle in focus, zoomed to its x, p, g and new x with a scale bar, the parts drawn head to tail and labelled with their lengths, dashed lines all the way to p and to g; while evaluated, the old and new place and the personal best; at the start and in the share, who follows whose personal best, round a circle. The step panel with the numbers.
 - **Defaults.** 20 particles (2 to 60), positions uniform within the bounds, velocities uniform in ±range/4 (or zero), w = 0.7298 constant (w_end 0.4 when falling), c₁ = c₂ = 1.49618, swarm, absorb, no speed limit, 100 iterations.
-- **Stopping.** The iteration limit, or optionally within ε of the optimum (the GA's ε, a thousandth of the fitness range).
+- **Stopping.** The iteration limit, or optionally within ε of the optimum (the GA's ε, a thousandth of the fitness range), off by default: with it on, the defaults stop Himmelblau and Single peak by iteration 7.
 - **When changes apply.** w, w_end and the fall, c₁, c₂, the topology, the boundary rule and vmax: from the next iteration. Function, number of particles, starting velocities and seed: reset.
 - **Over time.** f: best so far, mean now, mean personal best, with the optimum drawn. Distance: the spread (mean distance to the swarm's centre) and the mean speed. Pictures of iterations 1, 5, 10, 25 and the last.
 - **Presets** with measured, asserted texts (some fail, and say so): the eight of `mock/README.md`, decision 8, as decided.
