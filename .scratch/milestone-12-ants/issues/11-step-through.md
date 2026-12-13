@@ -1,6 +1,6 @@
 # 11 Instructor's step-through
 
-Status: open
+Status: in progress (the instructor is stepping through)
 Type: review
 Blocked by: 10
 Spec: ../spec.md
@@ -14,3 +14,14 @@ The instructor steps through the milestone in the app.
 - The instructor's findings are fixed or recorded.
 
 ## Comments
+
+### Finding 1: the map at the start is a mess (fixed)
+
+On burma14 at the start, every road has τ0, so every road had the largest share and was drawn at full weight: a tangle of 91 thick lines.
+
+A road's line now measures its pheromone against the least pheromone on any road now (thinnest) and the iteration's scale (thickest). So:
+- when every road is equal, the map is an even, thin web, and the key says "the same on every road";
+- evaporation still fades the picture, because the scale is fixed for the iteration;
+- a deposit still thickens the roads it adds to.
+
+The key reads "thinnest = the least, thicker = more". Tested in `tour-model.test.ts` (3 mutations caught). The matrix and the grid's bars are unchanged.

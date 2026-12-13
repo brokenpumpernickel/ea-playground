@@ -74,6 +74,9 @@ describe('the map', () => {
     expect(view.places).toHaveLength(5);
     expect(view.roads).toHaveLength(10);
     expect(view.roads.every((road) => road.share === 1)).toBe(true);
+    // every road alike: nothing stands out, so every road is drawn at the least weight
+    expect(view.roads.every((road) => road.weight === 0)).toBe(true);
+    expect(view.equal).toBe(true);
     expect(view.current).toBeNull();
     expect(view.depositing).toBeNull();
   });
@@ -107,6 +110,22 @@ describe('the map', () => {
     // the ants' own tours are not drawn once they have all finished
     expect(view.finished).toEqual([]);
     expect(view.roads.every((road) => road.share === 0.25)).toBe(true);
+  });
+
+  it('weighs each road from the least pheromone on any road now (weight 0) to the scale (weight 1)', () => {
+    const { before } = first(setup, params());
+    // roads 1–2 at 3, 2–3 at 2, every other road at 1, on a scale of 5
+    const tau: number[] = before.tau.map((_, k) => (k % 6 === 0 ? 0 : 1));
+    const set = (a: number, b: number, v: number) => ((tau[a * 5 + b] = v), (tau[b * 5 + a] = v));
+    set(0, 1, 3);
+    set(1, 2, 2);
+    const so = { tau, ants: [], current: null, best: null, evaporated: true, deposits: [], clamp: null, last: null };
+    const view = mapView({ setup, before, so, building: false }, size, 5);
+    const road = (a: number, b: number) => view.roads.find((r) => r.a === a && r.b === b)!;
+    expect(road(0, 1).weight).toBe(0.5);
+    expect(road(1, 2).weight).toBe(0.25);
+    expect(road(2, 4).weight).toBe(0);
+    expect(view.equal).toBe(false);
   });
 });
 

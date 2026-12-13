@@ -42,12 +42,16 @@ export interface Road {
   readonly tau: number;
   /** τ as a share of the iteration's scale. */
   readonly share: number;
+  /** How the road is drawn: 0 at the least τ on any road now, 1 at the iteration's scale. */
+  readonly weight: number;
 }
 
 export interface MapView {
   readonly places: readonly (readonly [number, number])[];
   /** Every road, a < b. */
   readonly roads: readonly Road[];
+  /** Every road has the same pheromone: none stands out. */
+  readonly equal: boolean;
   /** The ant building: its path so far, where it stands and where it started; `closing` once only the road home is left. */
   readonly current: { readonly path: readonly number[]; readonly here: number; readonly home: number; readonly closing: boolean } | null;
   /** The tours of the ants that finished before it (while the ants build). */
@@ -56,18 +60,28 @@ export interface MapView {
   readonly depositing: readonly number[] | null;
 }
 
+const near = (a: number, b: number) => Math.abs(a - b) <= 1e-12 * Math.max(Math.abs(a), Math.abs(b));
+
 const isDeposit = (event: AcoEvent | null): event is Extract<AcoEvent, { kind: 'deposit' }> => event?.kind === 'deposit';
 
 export function mapView(shown: TourShown, size: Size, scale: number): MapView {
   const colony = colonyOf(shown.setup);
   const n = colony.n;
   const tau = shown.so.tau;
+  let least = Infinity;
+  for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) least = Math.min(least, tau[a * n + b]!);
+  const range = scale - least;
   const roads: Road[] = [];
-  for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) roads.push({ a, b, tau: tau[a * n + b]!, share: tau[a * n + b]! / scale });
+  for (let a = 0; a < n; a++)
+    for (let b = a + 1; b < n; b++) {
+      const value = tau[a * n + b]!;
+      roads.push({ a, b, tau: value, share: value / scale, weight: range > 0 ? Math.min(1, (value - least) / range) : 0 });
+    }
   const current = shown.so.current;
   return {
     places: layoutCities(tspPlaces(colony.instance), size, 22).points,
     roads,
+    equal: roads.every((road) => near(road.tau, least)),
     current: current && current.path.length > 0 ? { path: current.path, here: current.path[current.path.length - 1]!, home: current.path[0]!, closing: current.path.length === n } : null,
     finished: shown.building ? shown.so.ants.map((ant) => ant.path) : [],
     depositing: isDeposit(shown.so.last) ? shown.so.last.path : null,
@@ -93,8 +107,6 @@ export interface MatrixView {
   readonly order: readonly number[];
   readonly cells: readonly MatrixCell[];
 }
-
-const near = (a: number, b: number) => Math.abs(a - b) <= 1e-12 * Math.max(Math.abs(a), Math.abs(b));
 
 export function matrixView(shown: TourShown, scale: number, order: readonly number[]): MatrixView {
   const n = order.length;

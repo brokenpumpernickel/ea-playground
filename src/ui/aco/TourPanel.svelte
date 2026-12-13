@@ -19,7 +19,7 @@
   const isPointed = (a: number, b: number) => pointed !== null && ((pointed[0] === a && pointed[1] === b) || (pointed[0] === b && pointed[1] === a));
   const shownRoads = $derived(view.roads.filter((road) => road.share >= 0.03 || isPointed(road.a, road.b)));
   const label = $derived(
-    `A map of ${n} cities with the pheromone on every road drawn as a line, thicker and darker for more.` +
+    `A map of ${n} cities with the pheromone on every road drawn as a line, ${view.equal ? 'all alike, as every road has the same pheromone' : 'the thinnest for the least and thicker and darker for more'}.` +
       (view.current ? ` Ant ${shown.so.current!.ant} is at city ${view.current.here + 1}, having visited ${view.current.path.length}.` : '') +
       (view.depositing ? ' The tour laying pheromone is drawn on top.' : ''),
   );
@@ -47,7 +47,7 @@
   <svg class="aco-map" data-testid="aco-map-picture" viewBox="0 0 {SIZE.width} {SIZE.height}" width={SIZE.width} height={SIZE.height} role="img" aria-label={label}>
     {#each shownRoads as road (`${road.a}-${road.b}`)}
       {@const hot = isPointed(road.a, road.b)}
-      <line class="edge" class:hot data-a={road.a} data-b={road.b} x1={at(road.a)[0]} y1={at(road.a)[1]} x2={at(road.b)[0]} y2={at(road.b)[1]} stroke-width={hot ? 4 : (0.6 + 9 * road.share).toFixed(2)} stroke-opacity={hot ? 1 : (0.12 + 0.88 * road.share).toFixed(2)} />
+      <line class="edge" class:hot data-a={road.a} data-b={road.b} x1={at(road.a)[0]} y1={at(road.a)[1]} x2={at(road.b)[0]} y2={at(road.b)[1]} stroke-width={hot ? 4 : (0.8 + 6.2 * road.weight).toFixed(2)} stroke-opacity={hot ? 1 : (0.18 + 0.82 * road.weight).toFixed(2)} />
     {/each}
     {#each view.finished as path, k (k)}<polyline class="walk done" points={line(path, true)} />{/each}
     {#if view.current}
@@ -65,7 +65,7 @@
     {/each}
   </svg>
   <p class="aco-key">
-    <span><i class="sw pher"></i>pheromone: thicker and darker = more</span>
+    <span data-testid="aco-map-key"><i class="sw pher"></i>{view.equal ? 'pheromone: the same on every road' : 'pheromone: thinnest = the least, thicker = more'}</span>
     <span><i class="sw walk"></i>the ant's tour so far</span>
     <span><i class="sw dep"></i>the tour laying pheromone</span>
     <span>τ₀ = {sig(setup.tau0)} on every road at the start</span>
