@@ -16,8 +16,7 @@
   const labels = $derived(placeCityLabels(view.places, SIZE, 15));
   const at = (city: number) => view.places[city]!;
   const line = (path: readonly number[], closed: boolean) => [...path, ...(closed ? [path[0]!] : [])].map((c) => at(c).map((v) => v.toFixed(1)).join(',')).join(' ');
-  const isPointed = (a: number, b: number) => pointed !== null && ((pointed[0] === a && pointed[1] === b) || (pointed[0] === b && pointed[1] === a));
-  const shownRoads = $derived(view.roads.filter((road) => road.share >= 0.03 || isPointed(road.a, road.b)));
+  const shownRoads = $derived(view.roads.filter((road) => road.share >= 0.03));
   const label = $derived(
     `A map of ${n} cities with the pheromone on every road drawn as a line, ${view.equal ? 'all alike, as every road has the same pheromone' : 'the thinnest for the least and thicker and darker for more'}.` +
       (view.current ? ` Ant ${shown.so.current!.ant} is at city ${view.current.here + 1}, having visited ${view.current.path.length}.` : '') +
@@ -46,8 +45,7 @@
   </div>
   <svg class="aco-map" data-testid="aco-map-picture" viewBox="0 0 {SIZE.width} {SIZE.height}" width={SIZE.width} height={SIZE.height} role="img" aria-label={label}>
     {#each shownRoads as road (`${road.a}-${road.b}`)}
-      {@const hot = isPointed(road.a, road.b)}
-      <line class="edge" class:hot data-a={road.a} data-b={road.b} x1={at(road.a)[0]} y1={at(road.a)[1]} x2={at(road.b)[0]} y2={at(road.b)[1]} stroke-width={hot ? 4 : (0.8 + 6.2 * road.weight).toFixed(2)} stroke-opacity={hot ? 1 : (0.18 + 0.82 * road.weight).toFixed(2)} />
+      <line class="edge" data-a={road.a} data-b={road.b} x1={at(road.a)[0]} y1={at(road.a)[1]} x2={at(road.b)[0]} y2={at(road.b)[1]} stroke-width={(0.8 + 6.2 * road.weight).toFixed(2)} stroke-opacity={(0.18 + 0.82 * road.weight).toFixed(2)} />
     {/each}
     {#each view.finished as path, k (k)}<polyline class="walk done" points={line(path, true)} />{/each}
     {#if view.current}
@@ -55,6 +53,11 @@
       {#if view.current.closing}<line class="next" x1={at(view.current.here)[0]} y1={at(view.current.here)[1]} x2={at(view.current.home)[0]} y2={at(view.current.home)[1]} />{/if}
     {/if}
     {#if view.depositing}<polyline class="dep" data-testid="aco-depositing" points={line(view.depositing, true)} />{/if}
+    {#if pointed}
+      <!-- the road pointed at here or in the matrix, over every other line so it is never hidden -->
+      <line class="edge-halo" x1={at(pointed[0])[0]} y1={at(pointed[0])[1]} x2={at(pointed[1])[0]} y2={at(pointed[1])[1]} />
+      <line class="edge hot" data-a={Math.min(...pointed)} data-b={Math.max(...pointed)} x1={at(pointed[0])[0]} y1={at(pointed[0])[1]} x2={at(pointed[1])[0]} y2={at(pointed[1])[1]} />
+    {/if}
     {#each view.roads as road (`${road.a}-${road.b}`)}
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <line class="edgehit" x1={at(road.a)[0]} y1={at(road.a)[1]} x2={at(road.b)[0]} y2={at(road.b)[1]} onpointerenter={() => point([road.a, road.b])} onpointerleave={() => point(null)} />

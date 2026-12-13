@@ -25,3 +25,9 @@ A road's line now measures its pheromone against the least pheromone on any road
 - a deposit still thickens the roads it adds to.
 
 The key reads "thinnest = the least, thicker = more". Tested in `tour-model.test.ts` (3 mutations caught). The matrix and the grid's bars are unchanged.
+
+### Finding 2: the road lit from the matrix hid under the other lines (fixed)
+
+Pointing at a matrix cell lit its road on the map, but the road was drawn among the pheromone lines, under the ant's tour and the depositing tour, so it was often invisible.
+
+It is now drawn after every other line (under the city dots), in the pointing colour with a surface-coloured outline. `aco-tour.spec.ts` checks the drawing order; it fails on the old drawing.

@@ -25,6 +25,13 @@ test('pointing at a road lights it in the matrix, and a cell lights the road', a
   await expect(page.getByTestId('aco-matrix-note')).toHaveText(/^τ\(3, 6\) = [\d.]+$/);
   await expect(matrix.locator('rect.cell.hot')).toHaveCount(2);
   await expect(page.getByTestId('aco-map-picture').locator('line.edge.hot')).toHaveCount(1);
+  // drawn over every other line, the depositing tour's included, and under the cities
+  const order = await page.getByTestId('aco-map-picture').evaluate((svg) => {
+    const all = [...svg.querySelectorAll('line, polyline, circle')];
+    return { hot: all.indexOf(svg.querySelector('line.edge.hot')!), lines: Math.max(...[...svg.querySelectorAll('line.edge:not(.hot), polyline')].map((el) => all.indexOf(el))), city: all.indexOf(svg.querySelector('circle.city')!) };
+  });
+  expect(order.hot).toBeGreaterThan(order.lines);
+  expect(order.hot).toBeLessThan(order.city);
   await page.mouse.move(5, 1000);
   await expect(page.getByTestId('aco-matrix-note')).toHaveText('14 × 14, one value per road');
   // and the other way: the road from city 5 to city 10, the map's longest, is pointed at on the map

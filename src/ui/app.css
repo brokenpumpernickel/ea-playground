@@ -1574,7 +1574,8 @@ svg.ringlayer .nicheLabel { font-size:13px; font-weight:700; fill:#fff; stroke:r
 .aco-note { font-size:17px; color:var(--ink2); font-variant-numeric:tabular-nums; }
 .aco-map, .aco-matrix { display:block; margin:0 auto; }
 .aco-map .edge { stroke:rgb(var(--pher)); stroke-linecap:round; }
-.aco-map .edge.hot { stroke:var(--flip); }
+.aco-map .edge.hot { stroke:var(--flip); stroke-width:4.5px; pointer-events:none; }
+.aco-map .edge-halo { stroke:var(--surface); stroke-width:9px; stroke-linecap:round; pointer-events:none; }
 .aco-map .edgehit { stroke:transparent; stroke-width:10; }
 .aco-map .walk { stroke:var(--s1); stroke-width:4; fill:none; stroke-linecap:round; stroke-linejoin:round; }
 .aco-map .walk.done { stroke-width:1.5; opacity:.45; }
