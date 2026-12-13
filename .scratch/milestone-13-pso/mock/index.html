@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Particle swarm optimisation – design mock (throwaway)</title>
+<link rel="stylesheet" href="mock.css">
+</head>
+<body>
+<main id="canvas">
+  <header id="top">
+    <div id="brand">
+      <span class="logo" aria-hidden="true">⁘</span>
+      <div>
+        <div class="t">Particle swarm optimisation</div>
+        <div class="s" id="subtitle"></div>
+      </div>
+    </div>
+    <ol id="ribbon" aria-label="Stages of an iteration"><li data-s="move"><b>1</b> Move</li><li data-s="eval"><b>2</b> Evaluate</li><li data-s="share"><b>3</b> Share</li></ol>
+    <div id="gen"><div class="g" id="gentitle"></div><div class="l" id="genline"></div></div>
+  </header>
+
+  <nav id="transport">
+    <button class="btn quiet" id="reset" title="Reset">↺</button>
+    <button class="btn quiet" id="back">◂ Back <kbd>←</kbd></button>
+    <button class="btn primary" id="step">Step ▸ <kbd>→</kbd></button>
+    <button class="btn" id="stagebtn">Stage ▸▸ <kbd>⇧→</kbd></button>
+    <button class="btn" id="iterbtn">Iteration ⏭ <kbd>G</kbd></button>
+    <span class="vsep"></span>
+    <button class="btn" id="play">▶ Run <kbd>Space</kbd></button>
+    <button class="btn quiet" id="toend">Run to stop</button>
+    <span class="vsep"></span>
+    <label class="field">Preset <select id="preset"></select></label>
+    <label class="field">Seed <input id="seed" type="number" min="0"></label>
+    <label class="field">Topology <select id="topology"><option value="swarm">Swarm</option><option value="ring">Ring</option></select></label>
+    <label class="field">Walls <select id="boundary"><option value="absorb">Absorb</option><option value="reflect">Reflect</option><option value="fly">Let it fly</option></select></label>
+    <label class="field">w <input id="w" type="number" step="0.05" min="0"></label>
+    <label class="field"><select id="wMode"><option value="constant">constant</option><option value="linear">falling to</option></select></label>
+    <label class="field" id="wEndField"><input id="wEnd" type="number" step="0.05" min="0"></label>
+    <label class="field">c₁ <input id="c1" type="number" step="0.1" min="0"></label>
+    <label class="field">c₂ <input id="c2" type="number" step="0.1" min="0"></label>
+    <label class="field">vmax <input id="vmax" type="number" step="0.05" min="0" title="a share of the range; 0 = no limit"></label>
+    <label class="field">n <input id="n" type="number" min="2" max="60"></label>
+    <span style="flex:1"></span>
+    <button class="btn quiet" id="theme" title="Light or dark">◐</button>
+  </nav>
+
+  <section class="panel" id="solution">
+    <div class="ph"><h2>The landscape</h2><div class="r"><select id="fn" aria-label="Function"><option value="single-peak">Single peak</option><option value="two-peaks">Two peaks</option><option value="rastrigin">Rastrigin</option><option value="himmelblau">Himmelblau</option></select>
+      <label class="field"><input id="trails" type="checkbox"> trails</label><label class="field"><input id="target" type="checkbox"> stop within ε</label></div></div>
+    <svg id="land" width="636" height="520" viewBox="0 0 636 520" role="img" aria-label="The landscape with the particles"></svg>
+    <div id="landkey"></div>
+  </section>
+
+  <section class="panel" id="vecpanel">
+    <div class="ph"><h2 id="vectitle"></h2><div class="r" id="vecnote"></div></div>
+    <svg id="vec" width="584" height="520" viewBox="0 0 584 520" role="img"></svg>
+    <div id="veckey"></div>
+  </section>
+
+  <section class="panel" id="steppanel">
+    <div class="ph"><h2 id="steptitle">This step</h2><div class="r" id="stepnote"></div></div>
+    <div id="stepbody"></div>
+  </section>
+
+  <section class="panel" id="timepanel">
+    <div class="ph"><h2>Over time</h2><div class="r" id="timenote">click a chart or a picture to go to the end of that iteration</div></div>
+    <div id="timebody">
+      <svg id="series" width="820" height="226" viewBox="0 0 820 226" role="img"></svg>
+      <svg id="spread" width="460" height="226" viewBox="0 0 460 226" role="img"></svg>
+      <div id="film"></div>
+    </div>
+  </section>
+</main>
+<script src="pso.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

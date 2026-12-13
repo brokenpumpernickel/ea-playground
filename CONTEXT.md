@@ -372,3 +372,37 @@ _Avoid_: Diversity (it measures the pheromone, not the ants)
 **Grid of values**:
 N evenly spaced values for each of x and y, both bounds included, from which an ant picks one each; the colony's version of the landscape. A point's **q** is how far its fitness lies from the grid's worst point to its best, 0 to 1.
 _Avoid_: Mesh, discretisation
+
+### Particle swarm optimisation
+
+**Particle**:
+One point flying over a landscape with a position and a velocity, remembering the best place it has been. Particles are not born or replaced; the same ones move every iteration.
+_Avoid_: Individual (nothing is inherited), ant, walker
+
+**Velocity**:
+How far and in which direction a particle moves in one iteration: its inertia plus its cognitive and social pulls.
+_Avoid_: Step, speed (speed is the velocity's length)
+
+**Personal best** (p):
+The best place a particle has been so far, by its fitness. It changes only when the particle lands somewhere strictly better.
+_Avoid_: Memory, elite
+
+**Neighbourhood best** (g):
+The best personal best among the particles a particle listens to. With the **swarm** topology everyone listens to everyone, and it is the **swarm best**; on the **ring** each listens to itself and its two neighbours by number.
+_Avoid_: Global best (misleading on the ring), leader
+
+**Inertia** (w):
+The share of its velocity a particle keeps from one iteration to the next.
+_Avoid_: Momentum, friction
+
+**Cognitive pull** and **social pull**:
+The two random pulls added to the inertia: c₁·r₁·(p − x) towards the personal best and c₂·r₂·(g − x) towards the neighbourhood best, with fresh r₁ and r₂ between 0 and 1 for each particle, iteration and dimension.
+_Avoid_: Attraction, acceleration
+
+**Iteration** (particle swarm optimisation):
+Every particle moving from the bests as they stood at its start, then every particle evaluated and its personal best kept or replaced, then the neighbourhood bests shared.
+_Avoid_: Generation, block
+
+**Boundary rule**:
+What happens when a move would take a particle out of the bounds: **absorb** (stop at the wall, that part of the velocity becomes 0), **reflect** (bounce back, that part reverses), or **let it fly** (it goes on, is not evaluated outside, and cannot make its personal best there).
+_Avoid_: Repair, clipping
