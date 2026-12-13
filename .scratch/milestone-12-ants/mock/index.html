@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ant colony optimisation – design mock (throwaway)</title>
+<link rel="stylesheet" href="mock.css">
+</head>
+<body>
+<main id="canvas">
+  <header id="top">
+    <div id="brand">
+      <span class="logo" aria-hidden="true">⁂</span>
+      <div>
+        <select id="example" aria-label="Example"><option value="tsp">Ant colony · Tour (TSP)</option><option value="grid">Ant colony · Function on a grid</option></select>
+        <div class="s" id="subtitle"></div>
+      </div>
+    </div>
+    <ol id="ribbon" aria-label="Stages of an iteration"><li data-s="build"><b>1</b> Ants build</li><li data-s="evap"><b>2</b> Evaporate</li><li data-s="dep"><b>3</b> Deposit</li></ol>
+    <div id="gen"><div class="g" id="gentitle"></div><div class="l" id="genline"></div></div>
+  </header>
+
+  <nav id="transport">
+    <button class="btn quiet" id="reset" title="Reset">↺</button>
+    <button class="btn quiet" id="back">◂ Back <kbd>←</kbd></button>
+    <button class="btn primary" id="step">Step ▸ <kbd>→</kbd></button>
+    <button class="btn" id="antbtn">Ant ▸▸ <kbd>⇧→</kbd></button>
+    <button class="btn" id="iterbtn">Iteration ⏭ <kbd>G</kbd></button>
+    <span class="vsep"></span>
+    <button class="btn" id="play">▶ Run <kbd>Space</kbd></button>
+    <button class="btn quiet" id="toend">Run to stop</button>
+    <select id="speed" aria-label="Playback speed"><option value="0">Slow</option><option value="1">Medium</option><option value="2" selected>Fast</option><option value="3">Max</option></select>
+    <span class="vsep"></span>
+    <label class="field">Seed <input id="seed" type="number" min="0"></label>
+    <label class="field">Update <select id="rule"></select></label>
+    <label class="field" id="nfield">n <input id="nbest" type="number" min="1"></label>
+    <label class="field" id="efield">e <input id="ebest" type="number" min="1"></label>
+    <label class="field"><input id="mmas" type="checkbox"> MAX–MIN</label>
+    <label class="field">α <input id="alpha" type="number" step="0.5" min="0"></label>
+    <label class="field only tsp">β <input id="beta" type="number" step="0.5" min="0"></label>
+    <label class="field">ρ <input id="rho" type="number" step="0.05" min="0.01" max="1"></label>
+    <span class="only tsp"><label class="field">Map <select id="map"><option>burma14</option><option>ulysses16</option><option>ulysses22</option><option>eil51</option><option>berlin52</option><option>att48</option></select></label></span>
+    <span class="only grid"><label class="field">f <select id="fn"><option value="two-peaks">Two peaks</option><option value="rastrigin">Rastrigin</option><option value="himmelblau">Himmelblau</option></select></label>
+      <label class="field">N <select id="N"><option>21</option><option>32</option><option selected>41</option><option>64</option></select></label></span>
+    <span style="flex:1"></span>
+    <button class="btn quiet" id="theme" title="Light or dark">◐</button>
+  </nav>
+
+  <section class="panel" id="solution">
+    <div class="ph"><h2 id="soltitle"></h2><div class="r" id="solnote"></div></div>
+    <svg id="sol" width="622" height="548" viewBox="0 0 636 560" role="img" aria-label="The solution and its pheromone"></svg>
+    <div id="solkey"></div>
+  </section>
+
+  <section class="panel" id="pherpanel">
+    <div class="ph"><h2>Pheromone</h2><div class="r" id="phernote"></div></div>
+    <svg id="matrix" width="584" height="540" viewBox="0 0 584 540" role="img" aria-label="The pheromone matrix"></svg>
+    <div id="matkey"></div>
+  </section>
+
+  <section class="panel" id="steppanel">
+    <div class="ph"><h2 id="steptitle">This step</h2><div class="r" id="stepnote"></div></div>
+    <div id="stepbody"></div>
+  </section>
+
+  <section class="panel" id="timepanel">
+    <div class="ph"><h2>Over time</h2><div class="r" id="timenote"></div></div>
+    <div id="timebody">
+      <svg id="series" width="900" height="226" viewBox="0 0 900 226" role="img"></svg>
+      <svg id="lambda" width="380" height="226" viewBox="0 0 380 226" role="img"></svg>
+      <div id="film"></div>
+    </div>
+  </section>
+</main>
+<script src="data.js"></script>
+<script src="aco.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
